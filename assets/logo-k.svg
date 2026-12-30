@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="kBg" x1="10" y1="4" x2="54" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#262629"/>
+      <stop offset="50%" stop-color="#111111"/>
+      <stop offset="100%" stop-color="#060607"/>
+    </linearGradient>
+    <linearGradient id="kRim" x1="32" y1="2" x2="32" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.04"/>
+    </linearGradient>
+  </defs>
+  <!-- Apple App-Icon Squircle -->
+  <rect x="2" y="2" width="60" height="60" rx="15.5" fill="url(#kBg)"/>
+  <rect x="2.6" y="2.6" width="58.8" height="58.8" rx="14.9" stroke="url(#kRim)" stroke-width="1.2"/>
+  <!-- 7px Equal-Width Swiss Architectural Grid Origami K -->
+  <!-- 1. Back-folded 45° diagonal plane (soft boundary / spatial recess) -->
+  <polygon points="38.1,14 48,14 23,39 23,29.1" fill="#ffffff" fill-opacity="0.44"/>
+  <!-- 2. Front-folded 45° diagonal plane meeting at exact 90° crease (30,32 -> 25.05,36.95) -->
+  <polygon points="30,32 48,50 38.1,50 25.05,36.95" fill="#ffffff"/>
+  <!-- 3. Precision architectural datum pillar (7px equal width) -->
+  <rect x="16" y="14" width="7" height="36" fill="#ffffff"/>
+</svg>
