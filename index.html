@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>一席之地 · 香山湿地公园 (A Park for One)</title>
+  <meta name="description" content="一席之地 · 香山湿地公园 (A Park for One) —— 面向当代城市独处与感官疗愈的滨水湿地景观设计方案。LSA23007 · 柳志锟 · 厦门大学嘉庚学院 风景园林。">
+  <meta name="theme-color" content="#f5f5f7">
+  <link rel="icon" type="image/svg+xml" href="./assets/logo-k.svg">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("k_gallery_theme");
+        if (saved === "dark") {
+          document.documentElement.setAttribute("data-theme", "dark");
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute("content", "#000000");
+        } else {
+          document.documentElement.removeAttribute("data-theme");
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="./styles/site.css?v=2">
+</head>
+<body>
+  <!-- Sticky Apple Glass Header -->
+  <header class="glass-header">
+    <div class="site-header-inner">
+      <a id="brandLink" class="brand-link pressable" href="https://liuzkk1219-ctrl.github.io/" title="返回 K · 作品集主页">
+        <span class="app-logo-mark">
+          <img src="./assets/logo-k.svg" alt="K Logo" width="34" height="34">
+        </span>
+        <span class="brand-meta">
+          <span class="brand-title font-display">一席之地 · 香山湿地公园</span>
+          <span class="brand-sub font-mono-num">A Park for One · LSA23007</span>
+        </span>
+      </a>
+
+      <!-- Desktop Segmented Navigation -->
+      <nav id="desktopSegWrap" class="seg-wrap" aria-label="主导航">
+        <span id="desktopSegSlider" class="seg-slider" aria-hidden="true"></span>
+        <button type="button" class="seg-btn active" data-view="overview">概览</button>
+        <button type="button" class="seg-btn" data-view="anchors">四核</button>
+        <button type="button" class="seg-btn" data-view="nodes">十景</button>
+        <button type="button" class="seg-btn" data-view="ecology">生态</button>
+        <button type="button" class="seg-btn" data-view="boards">展板</button>
+      </nav>
+
+      <!-- Header Utility Actions -->
+      <div class="header-actions">
+        <button id="openSearchBtn" type="button" class="icon-btn pressable" aria-label="站内检索" title="站内检索 (/)">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="20" y1="20" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+        <button id="themeToggleBtn" type="button" class="icon-btn pressable" aria-label="切换明暗展厅模式" title="切换明暗展厅模式">
+          <svg class="theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg class="theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <line x1="12" y1="2" x2="12" y2="5"></line>
+            <line x1="12" y1="19" x2="12" y2="22"></line>
+            <line x1="4.93" y1="4.93" x2="7.05" y2="7.05"></line>
+            <line x1="16.95" y1="16.95" x2="19.07" y2="19.07"></line>
+            <line x1="2" y1="12" x2="5" y2="12"></line>
+            <line x1="19" y1="12" x2="22" y2="12"></line>
+            <line x1="4.93" y1="19.07" x2="7.05" y2="16.95"></line>
+            <line x1="16.95" y1="7.05" x2="19.07" y2="4.93"></line>
+          </svg>
+        </button>
+        <button id="shareBtn" type="button" class="share-pill-btn pressable" aria-label="分享邀请卡" title="分享邀请卡">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"></path>
+            <polyline points="16 6 12 2 8 6"></polyline>
+            <line x1="12" y1="2" x2="12" y2="15"></line>
+          </svg>
+          <span class="share-btn-label">分享</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main 5-Pane Persistent GPU Cross-Glide Stage -->
+  <main class="site-main">
+    <div id="viewStage">
+      <section id="pane-overview" class="view-pane is-active" data-pane="overview" aria-label="项目概览"></section>
+      <section id="pane-anchors" class="view-pane is-right" data-pane="anchors" aria-label="四大核心锚点"></section>
+      <section id="pane-nodes" class="view-pane is-right" data-pane="nodes" aria-label="十景游览与交互总平"></section>
+      <section id="pane-ecology" class="view-pane is-right" data-pane="ecology" aria-label="生态水文与竖向设计"></section>
+      <section id="pane-boards" class="view-pane is-right" data-pane="boards" aria-label="A1 展板画廊"></section>
+    </div>
+  </main>
+
+  <!-- Minimal Desktop Footer -->
+  <footer class="site-footer surface-footer">
+    <div class="site-footer-inner">
+      <a class="footer-back-link pressable" href="https://liuzkk1219-ctrl.github.io/">
+        <span aria-hidden="true">←</span>
+        <span>返回 K · 作品集主页</span>
+      </a>
+      <div class="font-mono-num">LSA23007 · 柳志锟 · 厦门大学嘉庚学院 风景园林</div>
+    </div>
+  </footer>
+
+  <!-- Mobile Floating Bottom Island Nav -->
+  <nav id="mobileDock" class="mobile-dock" aria-label="移动端导航">
+    <div id="mobileSegWrap" class="seg-wrap">
+      <span id="mobileSegSlider" class="seg-slider" aria-hidden="true"></span>
+      <button type="button" class="seg-btn active" data-view="overview">概览</button>
+      <button type="button" class="seg-btn" data-view="anchors">四核</button>
+      <button type="button" class="seg-btn" data-view="nodes">十景</button>
+      <button type="button" class="seg-btn" data-view="ecology">生态</button>
+      <button type="button" class="seg-btn" data-view="boards">展板</button>
+    </div>
+  </nav>
+
+  <!-- Search Modal -->
+  <div id="searchModal" class="modal-backdrop is-closed" role="dialog" aria-modal="true" aria-label="站内检索" aria-hidden="true">
+    <div class="modal-box">
+      <div class="search-input-wrap">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="ink-muted" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <line x1="20" y1="20" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input id="searchInput" class="search-input" type="search" placeholder="搜索节点、锚点、分析图、标高或策略关键词…" autocomplete="off">
+        <button id="closeSearchBtn" type="button" class="btn-muted pressable">关闭</button>
+      </div>
+      <div id="searchResults" class="search-results"></div>
+    </div>
+  </div>
+
+  <!-- Share Invitation Folio Modal -->
+  <div id="shareModal" class="modal-backdrop is-closed" role="dialog" aria-modal="true" aria-label="分享邀请卡" aria-hidden="true">
+    <div class="modal-box modal-sm">
+      <div class="modal-head">
+        <h2 class="modal-title font-display">分享展厅邀请卡</h2>
+        <button id="closeShareBtn" type="button" class="icon-btn pressable" aria-label="关闭分享窗口">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div id="shareFolio" class="apple-folio stock-light is-open" role="button" tabindex="0" aria-label="折叠或展开邀请卡">
+          <div class="folio-cover">
+            <img src="./assets/logo-k.svg" alt="K Emblem" width="36" height="36" style="border-radius:9px;">
+            <div class="folio-etched-name font-display">一席之地</div>
+            <div class="folio-sub">香山湿地公园 · A Park for One</div>
+            <span class="folio-chevron" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </span>
+          </div>
+          <div class="folio-fold-wrap">
+            <div class="folio-fold-inner">
+              <div class="folio-hinge-line"></div>
+              <div class="folio-qr-body">
+                <div id="shareQrBox" class="share-qr-box" aria-label="展厅链接二维码"></div>
+                <div id="shareUrlText" class="share-url-text font-mono-num"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button id="downloadQrBtn" type="button" class="btn-ghost pressable">保存二维码</button>
+        <button id="copyUrlBtn" type="button" class="btn-primary pressable" data-magnet>复制链接</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Darkroom Gallery Wall Lightbox Modal -->
+  <div id="lightboxModal" class="modal-backdrop lightbox-backdrop is-closed" role="dialog" aria-modal="true" aria-label="暗房大图查看器" aria-hidden="true">
+    <div class="lightbox-shell">
+      <div class="lightbox-bar">
+        <div id="lbTitle" class="font-display" style="font-size:15px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></div>
+        <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+          <button id="lbZoomBtn" type="button" class="lightbox-ctrl-btn pressable">放大 / 还原</button>
+          <button id="lbCloseBtn" type="button" class="lightbox-ctrl-btn pressable">关闭 Esc</button>
+        </div>
+      </div>
+      <div class="lightbox-stage">
+        <button id="lbPrevBtn" type="button" class="lightbox-nav-btn lightbox-nav-prev pressable" aria-label="上一张">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+        <img id="lbImg" class="lightbox-img" src="" alt="">
+        <button id="lbNextBtn" type="button" class="lightbox-nav-btn lightbox-nav-next pressable" aria-label="下一张">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+      </div>
+      <div class="lightbox-foot">
+        <p id="lbCaption" class="lightbox-caption"></p>
+        <div id="lbMeta" class="lightbox-meta font-mono-num"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Node Detail Modal -->
+  <div id="nodeModal" class="modal-backdrop is-closed" role="dialog" aria-modal="true" aria-label="节点详情" aria-hidden="true">
+    <div class="modal-box modal-lg">
+      <div class="modal-head">
+        <h2 class="modal-title font-display">节点空间档案</h2>
+        <button id="closeNodeModalBtn" type="button" class="icon-btn pressable" aria-label="关闭节点详情">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div id="nodeModalContent" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Floating Toast Feedback -->
+  <div id="toastEl" class="toast-pill" role="status" aria-live="polite"></div>
+
+  <!-- Scripts -->
+  <script src="./data/xiangshan.data.js?v=2"></script>
+  <script src="./js/qr-mini.js?v=2"></script>
+  <script src="./js/motion-bits.js?v=2"></script>
+  <script src="./js/app.js?v=2"></script>
+</body>
+</html>
