@@ -3,7 +3,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 const $=id=>document.getElementById(id);
 const maxBytes=6*1024*1024;
-export async function openViewer({signal,onStatus}){
+export async function openViewer({signal,onStatus,initialPoint=null}){
  let renderer,root,scene,camera,controls,observer,sun,disposed=false;
  const host=$('exploreCanvas'),buttons=$('exploreControls'),picker=$('explorePoint'),pointLabel=$('explorePointLabel');
  let center=new THREE.Vector3(),span=1,homePosition=new THREE.Vector3(),points=[],markers=[];
@@ -38,7 +38,7 @@ export async function openViewer({signal,onStatus}){
   pointLabel.hidden=points.length<1;picker.onchange=()=>{const p=points.find(p=>String(p.id)===picker.value);if(!p){reset();return}controls.target.set(...p.position);camera.position.copy(controls.target).add(new THREE.Vector3(span*.17,span*.22,span*.17));controls.update();draw()};
   buttons.querySelectorAll('[data-explore-action]').forEach(b=>b.onclick=()=>act(b.dataset.exploreAction));
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(disposed)return;dispose();$('exploreFallback').hidden=false;onStatus('图形上下文中断 · 返回原总平地图')},{once:true});
-  resize();reset();onStatus((meta.scope||'轻量设计模型')+' · '+(array.byteLength/1048576).toFixed(1)+' MB · 可探索视角');
+  resize();reset();if(initialPoint&&points.some(p=>String(p.id)===initialPoint)){picker.value=initialPoint;picker.onchange();}onStatus((meta.scope||'轻量设计模型')+' · '+(array.byteLength/1000000).toFixed(2)+' MB · 可探索视角');
   return {dispose,act};
  }catch(e){dispose();throw e}
 }
