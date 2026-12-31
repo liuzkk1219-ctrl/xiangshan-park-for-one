@@ -232,7 +232,7 @@
             </div>
             <div class="hero-copy">
               <div class="hero-eyebrow font-mono-num">${esc(meta.enTitle)}</div>
-              <h1 class="hero-title font-display">${esc(meta.title.split(" · ")[0])}<span class="hero-title-place">${esc(meta.title.split(" · ").slice(1).join(" · "))}</span></h1>
+              <h1 class="hero-title font-display" aria-label="${esc(meta.title)}">${esc(meta.title.split(" · ")[0])} <span class="hero-title-place">${esc(meta.title.split(" · ").slice(1).join(" · "))}</span></h1>
               <p class="hero-subtitle">${esc(meta.tagline)}</p>
               <p class="hero-lead">${esc(stmt.leadBody)}</p>
               <div class="tag-row">
@@ -600,6 +600,7 @@
 
   function setActiveNode(nodeId, openDetail, options) {
     const opts = options || {};
+    const changed = state.activeNodeId !== String(nodeId);
     state.activeNodeId = String(nodeId);
     qsa(".mp-pin").forEach((pin) => {
       pin.classList.toggle("is-active", pin.dataset.pinId === state.activeNodeId);
@@ -607,7 +608,7 @@
     qsa(".node-card").forEach((card) => {
       card.classList.toggle("is-highlighted", card.dataset.nodeCard === state.activeNodeId);
     });
-    updateActiveNodePreview();
+    if (changed || !qs("#activeNodePreview [data-open-node]")) updateActiveNodePreview();
     if (state.view === "nodes" && !opts.skipHash) pushRoute("nodes");
     if (openDetail) {
       openNodeModal(state.activeNodeId);
