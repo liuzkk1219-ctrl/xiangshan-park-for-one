@@ -4,7 +4,7 @@
   function close(){if(dialog.open){dialog.close();cleanup();}}
   function cleanup(){if(!trigger&&!viewer&&!controller)return;++session;controller?.abort();controller=null;viewer?.dispose();viewer=null;document.body.classList.remove('explore-open');trigger?.focus({preventScroll:true});trigger=null;}
   async function open(button){if(dialog.open)return;trigger=button;fallback.hidden=true;status.textContent='准备加载轻量模型…';try{dialog.showModal()}catch(e){button.textContent='三维暂不可用 · 请浏览总平';trigger=null;return}document.body.classList.add('explore-open');document.getElementById('exploreClose').focus();const id=++session;controller=new AbortController();const signal=controller.signal;
-    try{const m=await import('./viewer.js?v=r226depth');if(id!==session)return;const result=await m.openViewer({signal,onStatus:t=>{if(id===session)status.textContent=t}});if(id!==session){result.dispose();return}viewer=result;}
+    try{const m=await import('./viewer.js?v=r231');if(id!==session)return;const result=await m.openViewer({signal,onStatus:t=>{if(id===session)status.textContent=t}});if(id!==session){result.dispose();return}viewer=result;}
     catch(e){if(id!==session)return;status.textContent='三维暂不可用 · 原总平地图保持可用';fallback.hidden=false;}
   }
   document.addEventListener('click',e=>{const btn=e.target.closest('#openExploreBtn');if(btn)open(btn)});

@@ -38,11 +38,11 @@
       ]
     }
   ],
-  "triangles": 184662,
-  "draws": 18,
-  "bytes": 4277224,
-  "sha256": "98be3a9c9381365727711d64a8832ddba9bd773b311f4c4baf332ea0b8b9a0e7",
-  "limits": "简化设计模型；非实景、施工测量或可行走游戏。四个原有观察点。其余节点通过二维地图查看。",
+  "triangles": 96572,
+  "draws": 21,
+  "bytes": 3869524,
+  "sha256": "7fedb7b3d626d3d0c70d937266d80985f92a14df224fd2ed86b78db3edd45f12",
+  "limits": "简化设计模型，冠层为低分辨率示意；非实景、施工测量或可行走游戏。四个原有观察点。其余节点通过二维地图查看。",
   "material_credits": [
     {
       "source": "https://polyhaven.com/a/leafy_grass",
@@ -63,6 +63,14 @@
     {
       "source": "original procedural periodic gradient, display only",
       "license": "original generator"
+    },
+    {
+      "source": "CC0 Tevy plane-tree leaf canopy projection (low resolution)",
+      "license": "CC0 derivative"
+    },
+    {
+      "source": "CC0 leafy grass derived color variation",
+      "license": "CC0 derivative and original procedural coloration"
     }
   ]
 }
