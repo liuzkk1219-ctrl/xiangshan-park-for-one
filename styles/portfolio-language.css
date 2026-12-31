@@ -250,3 +250,46 @@ html[data-motion="reduce"] #mobileDock .seg-btn .dock-icon { transition:none!imp
 #pane-ecology .elevation-val{font-size:13px;color:var(--ink)}
 @media(max-width:900px){#pane-nodes .masterplan-stage{grid-template-columns:minmax(0,1fr);grid-template-areas:"toolbar" "side" "map"} .editorial-map-side{gap:8px} .editorial-map-side .mp-preview-bar{padding:12px;gap:10px} .editorial-map-side .mp-preview-bar>div:first-child{flex-direction:row;align-items:center!important} .editorial-map-side .mp-preview-bar>div:first-child>div{flex:1 1 140px!important;width:auto} }
 @media(max-width:767px){#pane-nodes .section-stack,#pane-ecology .section-stack{gap:24px} #pane-ecology .elevation-row{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:8px 0 13px} #pane-ecology .elevation-row>div:first-child{grid-column:1;grid-row:1;min-width:0} #pane-ecology .elevation-val{grid-column:2;grid-row:1;align-self:start;white-space:nowrap} #pane-ecology .elevation-track{grid-column:1/-1;grid-row:2;height:8px} }
+
+/* R235: editorial reduction. Keep original K palette, dock, image files and design data. */
+.editorial-related-actions{display:flex;flex-wrap:wrap;gap:8px 20px}
+.editorial-disclosure{border-top:1px solid var(--hairline-strong);border-bottom:1px solid var(--hairline);min-width:0}
+.editorial-disclosure>summary{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 0;color:var(--ink);font-size:14px;font-weight:650;cursor:pointer;list-style:none}
+.editorial-disclosure>summary::after{content:"+";margin-left:auto;font-size:22px;font-weight:400;color:var(--ink-secondary)}
+.editorial-disclosure[open]>summary::after{content:"−"}
+.editorial-disclosure>summary::-webkit-details-marker{display:none}
+.editorial-evidence-body{padding:12px 0 24px;max-width:76ch}
+.editorial-evidence-body h3{font-size:18px;margin:0 0 12px}
+.editorial-evidence-body h4{font-size:14px;margin:0 0 3px}
+.editorial-evidence-body p{font-size:13.5px;line-height:1.7;margin:0 0 12px;color:var(--ink-secondary)}
+.editorial-evidence-item{padding-top:12px;border-top:1px solid var(--hairline)}
+.editorial-story .gradient-stage{min-height:112px}
+.editorial-story .story-evidence{margin-top:15px}
+.editorial-archive-body{display:grid;gap:clamp(28px,4vw,52px);padding:20px 0 30px}
+.editorial-anchor-subtitle{font-size:15px;line-height:1.55;margin:5px 0;color:var(--ink-secondary)}
+.anchor-body .anchor-desc{font-size:14px;line-height:1.65}
+.map-legend{flex:1 1 200px;min-width:0;max-width:480px;border:0}
+.map-legend>summary{font-size:12px;font-weight:600;width:max-content;gap:10px;min-height:44px;padding:5px 0}
+.map-legend>summary::after{font-size:18px}
+.map-legend p{font-size:12px;line-height:1.5;color:var(--ink-secondary);margin:8px 0}
+@media(max-width:767px){
+ .editorial-story .gradient-track{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .editorial-story .gradient-stage{min-height:112px;padding:11px;min-width:0;overflow-wrap:anywhere}
+ .editorial-story .gradient-stage-title{font-size:14px;line-height:1.4}
+ .editorial-story .gradient-stage-top{gap:5px}
+ .editorial-story .gradient-char{font-size:23px}
+ .editorial-story .gradient-stage .tag-pill{padding:3px 5px}
+ .editorial-archive-body{gap:24px}
+ .map-legend{order:2;flex:1 1 100%;max-width:none}
+ #pane-overview .hero-grid{gap:14px}
+ #pane-overview .hero-copy{gap:9px}
+ #pane-overview .hero-actions{gap:8px}
+}
+@media(max-width:359px){.editorial-story .gradient-track{grid-template-columns:1fr}}
+
+.hero-copy .polish-context summary{min-height:44px}
+/* A single reference drawing remains a thumbnail, not a second full-width feature. */
+#pane-anchors .anchor-thumbs{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#pane-anchors .anchor-thumb{min-height:44px;min-width:0}
+#pane-anchors .anchor-thumb img{object-fit:contain}
+@media(min-width:900px){#pane-anchors .anchor-card{align-items:center}}

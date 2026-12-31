@@ -43,6 +43,7 @@
     btn.addEventListener('click', () => { manualReduce = !manualReduce; try { localStorage.setItem(motionKey, manualReduce ? '1' : '0'); } catch (_) {} applyMotion(); });
     return btn;
   }
+  // Editorial first view: one concept, the work itself, and two useful actions.
   function enhanceOverview(data) {
     const pane = $('#pane-overview'); const hero = $('.hero-copy', pane); if (!hero || hero.dataset.polished === '1') return;
     hero.dataset.polished = '1';
@@ -50,27 +51,99 @@
     if (!sub || !lead || !actions) return;
     const originalTagline = sub.textContent.trim(), originalLead = lead.textContent.trim();
     sub.textContent = data.meta.statement.solitudeTitle;
-    lead.textContent = '从住区到水岸，经过林下小径、观景廊与穿苇缓坡。可以停在树荫里，也可以走到水边；离人群多远，自己决定。';
+    lead.textContent = '在公共空间中，自由选择与他人、与水的距离。';
     const nodes = $('[data-go-view="nodes"]', actions), anchors = $('[data-go-view="anchors"]', actions), boards = $('[data-go-view="boards"]', actions);
-    if (nodes && anchors) {
-      nodes.classList.remove('btn-ghost','btn-muted'); nodes.classList.add('btn-primary'); nodes.textContent = '沿总平游览十景';
-      anchors.classList.remove('btn-primary','btn-muted'); anchors.classList.add('btn-ghost'); anchors.removeAttribute('data-magnet'); anchors.textContent = '四核空间';
-      actions.prepend(nodes); actions.append(anchors);
+    const explore = e('button','btn-primary pressable','探索三维模型');
+    explore.type='button'; explore.id='overviewExploreBtn'; actions.prepend(explore);
+    if (nodes) {
+      nodes.classList.remove('btn-primary','btn-muted'); nodes.classList.add('btn-ghost');
+      nodes.removeAttribute('data-magnet'); nodes.textContent = '游览总平十景';
     }
     const details = e('details', 'polish-context'); details.append(e('summary', '', '场地背景与设计说明'));
     details.append(e('p', '', originalTagline), e('p', '', originalLead));
+    details.append(e('p','','从住区到水岸，经过林下小径、观景廊与穿苇缓坡。可以停在树荫里，也可以走到水边；离人群多远，自己决定。'));
     if (tags) details.append(tags);
-    if (boards) { boards.className = 'polish-text-action'; boards.textContent = '现有公开图版与展板'; details.append(boards); }
-    actions.after(details);
-    const caption = $('.hero-media-caption > span:first-child', pane); if (caption) caption.textContent = '方案鸟瞰效果图 · 查看大图';
+    const related=e('div','editorial-related-actions');
+    if (anchors) { anchors.className = 'polish-text-action'; anchors.removeAttribute('data-magnet'); anchors.textContent='四核空间'; related.append(anchors); }
+    if (boards) { boards.className = 'polish-text-action'; boards.textContent='现有公开图版与展板'; related.append(boards); }
+    details.append(related); actions.after(details);
+    const caption = $('.hero-media-caption > span:first-child', pane); if (caption) caption.textContent = '方案鸟瞰 · 查看大图';
     const img = $('.hero-media img', pane); if (img) { img.alt = '一席之地 · 香山湿地公园方案鸟瞰效果图'; img.fetchPriority = 'high'; }
+
+    // Keep the exact research text and figures; progressively disclose them instead of repeating them.
+    const stack=$('.section-stack',pane);
     const story = $('.gradient-track', pane)?.closest('section'), metrics = $('.metric-grid.is-six', pane)?.closest('section');
     if (story && metrics && story.parentElement === metrics.parentElement) metrics.before(story);
+    if(story){
+      story.classList.add('editorial-story');
+      const head=$('.section-head',story), title=$('.section-title',head), desc=$('.section-desc',head);
+      const evidence=e('details','editorial-disclosure story-evidence');
+      evidence.append(e('summary','','阅读调研依据与四段空间策略'));
+      const body=e('div','editorial-evidence-body');
+      if(title){body.append(e('h3','',title.textContent));title.textContent='从经过到回返';}
+      if(desc){body.append(desc.cloneNode(true));desc.textContent='四种停留方式，沿途自主选择。';}
+      const heading=$('.section-eyebrow',head);if(heading) heading.textContent='FOUR SPATIAL GRADIENTS';
+      $$('.gradient-stage',story).forEach((stage,i)=>{
+        const summary=$('.gradient-stage-desc',stage);
+        if(!summary)return;
+        const item=e('div','editorial-evidence-item');
+        const chapter=data.narrativeStages?.[i];
+        item.append(e('h4','',chapter?chapter.action+' · '+chapter.chapter:$('.gradient-stage-title',stage)?.textContent||'空间策略'),summary);
+        body.append(item);
+      });
+      const pop=$(':scope > p',story);if(pop)body.append(pop);
+      evidence.append(body);story.append(evidence);
+    }
+    if(stack && story){
+      const sections=Array.from(stack.children).filter(x=>x.tagName==='SECTION'&&!x.classList.contains('hero-card')&&x!==story);
+      if(sections.length){
+        const archive=e('details','editorial-disclosure editorial-archive');
+        archive.append(e('summary','','设计依据与技术核验'));
+        const content=e('div','editorial-archive-body');
+        sections.forEach(section=>content.append(section));
+        archive.append(content); stack.append(archive);
+        archive.addEventListener('toggle',()=>{if(archive.open&&window.XiangshanImages)window.XiangshanImages.activateScope(archive);});
+      }
+    }
     const footer = $('.site-footer-inner'); if (footer && !footer.querySelector('[data-polish-motion-toggle]')) footer.append(motionButton());
+  }
+  function enhanceAnchors(data) {
+    const pane=$('#pane-anchors'); if(!pane||pane.dataset.editorial==='1')return;pane.dataset.editorial='1';
+    const head=$('.section-head',pane);
+    const title=$('.section-title',head),desc=$('.section-desc',head),tags=$('.tag-row',head);
+    if(title)title.textContent='林、窗、苇、园';
+    if(desc)desc.textContent='四处核心空间，四种不同的停留体验。';
+    if(tags)tags.remove(); // All four names remain in the cards and the original node archive.
+    $$('.anchor-card',pane).forEach(card=>{
+      const node=data.nodes.find(n=>'anchor-'+n.id===card.id);
+      if(!node)return;
+      const meta=$('.anchor-head',card), heading=$('.anchor-title',meta), row=$('.tag-row',meta);
+      if(row)row.remove();
+      if(heading){
+        heading.textContent=node.folio+' '+node.name;
+        heading.after(e('p','editorial-anchor-subtitle',node.subtitle));
+      }
+      const list=$('.anchor-desc',card);
+      if(list)Array.from(list.children).slice(2).forEach(li=>li.remove());
+      // These exact specs and all highlights are already present in the existing complete-node modal.
+      const specs=$('.anchor-specs',card);if(specs)specs.remove();
+      const locate=$('[data-locate-node]',card),full=$('[data-open-node]',card);
+      if(locate&&full){
+        full.classList.remove('btn-ghost');full.classList.add('btn-primary');full.textContent='完整档案';
+        locate.classList.remove('btn-primary');locate.classList.add('btn-ghost');locate.textContent='总平定位';
+        locate.before(full);
+      }
+      const redundant=$('.anchor-body [data-open-node-gallery]',card);if(redundant)redundant.remove();
+    });
   }
   function enhanceMap(data) {
     const stage = $('#pane-nodes .masterplan-stage'); if (!stage || stage.querySelector('.polish-node-picker')) return;
-    const pane=$('#pane-nodes');const desc=$('.section-head .section-desc',pane);if(desc)desc.textContent='总平采用 CAD 设计资料校核，网页图片为压缩预览。点击地图编号或通过下方选择器，可打开十个节点的空间档案。原始图纸配准记录 RMS 0.607 px。';
+    const pane=$('#pane-nodes');const desc=$('.section-head .section-desc',pane),heading=$('.section-head .section-title',pane),eye=$('.section-head .section-eyebrow',pane);
+    if(heading)heading.textContent='十景游览';
+    if(eye)eye.textContent='10 SCENES · MASTERPLAN';
+    if(desc)desc.textContent='点击地图编号，打开节点档案。';
+    const toolbar=$('.masterplan-toolbar',stage),legend=$('.tag-row',toolbar);
+    if(legend){const fold=e('details','editorial-disclosure map-legend');fold.append(e('summary','','地图图例与校核'));legend.before(fold);fold.append(legend);fold.append(e('p','','总平采用 CAD 设计资料校核，网页图片为压缩预览。原始图纸配准记录 RMS 0.607 px。'));}
     const tags=$$('.masterplan-toolbar .tag-pill',stage);const rms=tags.find(x=>x.textContent.includes('RMS'));if(rms)rms.textContent='原图配准记录 RMS 0.607 px';
     const panel = e('div', 'polish-node-picker');
     const label = e('label', '', '当前游览节点'); label.htmlFor = 'polishNodePicker';
@@ -81,7 +154,7 @@
     const map = $('.masterplan-wrap',stage), preview = $('#activeNodePreview',stage);
     const side = e('div','editorial-map-side'); side.append(panel);
     if (preview) side.append(preview);
-    const note = e('p','polish-pin-hint','选取节点即可在总平上定位。点击地图编号或节点清单可直接打开完整档案。'); side.append(note);
+
     if (map) map.before(side); else stage.prepend(side);
     syncChoice();
     const pins = $$('.mp-pin',stage);
@@ -167,7 +240,7 @@
   }
   function init(){
     const data=window.XIANGSHAN_DATA;if(!data||!data.meta||!data.meta.statement)return;
-    enhanceOverview(data); enhanceMap(data); enhanceBoards(data);
+    enhanceOverview(data); enhanceAnchors(data); enhanceMap(data); enhanceBoards(data);
     window.XiangshanImages.activateScope($('.view-pane.is-active'));
     paneAccessibility(); dialogAccessibility();
     // A visible in-page setting on overview as well as footer, without crowding mobile header.

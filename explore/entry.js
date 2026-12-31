@@ -7,8 +7,8 @@
     try{const m=await import('./viewer.js?v=r232shadow');if(id!==session)return;const result=await m.openViewer({signal,onStatus:t=>{if(id===session)status.textContent=t}});if(id!==session){result.dispose();return}viewer=result;}
     catch(e){if(id!==session)return;status.textContent='三维暂不可用 · 原总平地图保持可用';fallback.hidden=false;}
   }
-  document.addEventListener('click',e=>{const btn=e.target.closest('#openExploreBtn');if(btn)open(btn)});
-  document.getElementById('exploreClose').onclick=close;document.getElementById('exploreReturn').onclick=close;dialog.addEventListener('close',()=>{if(!dialog.open)cleanup()});dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close()}});
+  document.addEventListener('click',e=>{const btn=e.target.closest('#openExploreBtn,#overviewExploreBtn');if(btn)open(btn)});
+  document.getElementById('exploreClose').onclick=close;document.getElementById('exploreReturn').onclick=()=>{const fromOverview=trigger?.id==='overviewExploreBtn';close();if(fromOverview)document.querySelector('#pane-overview [data-go-view=nodes]')?.click()};dialog.addEventListener('close',()=>{if(!dialog.open)cleanup()});dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close()}});
   window.addEventListener('hashchange',close);window.addEventListener('pagehide',()=>{close();cleanup()});
   document.addEventListener('keydown',e=>{if(!dialog.open)return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();close();return}if(e.key==='/'||(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();e.stopImmediatePropagation();return}if(e.target.matches('input,select,textarea'))return;const keys={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down','+':'in','=':'in','-':'out',Home:'reset'};if(keys[e.key]){e.preventDefault();e.stopImmediatePropagation();viewer?.act(keys[e.key])}},true);
 })();
