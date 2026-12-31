@@ -17,8 +17,8 @@ export async function openViewer({signal,onStatus,initialPoint=null}){
   const canvas=document.createElement('canvas');const context=canvas.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'low-power'});if(!context)throw new Error('WebGL2 unavailable');
   renderer=new THREE.WebGLRenderer({canvas,context,antialias:true,alpha:false,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.setClearColor(0xd5e0e1);renderer.toneMapping=THREE.ACESFilmicToneMapping;
   scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(46,1,.1,5000);
-  const metaRes=await fetch('./explore/manifest.json?v=r237reed',{signal});if(!metaRes.ok)throw new Error('manifest unavailable');const meta=await metaRes.json();
-  const response=await fetch('./explore/model.glb?v=r237reed',{signal});if(!response.ok)throw new Error('model unavailable');const len=Number(response.headers.get('Content-Length')||0);if(len>maxBytes)throw new Error('model too large');
+  const metaRes=await fetch('./explore/manifest.json?v=r239backface',{signal});if(!metaRes.ok)throw new Error('manifest unavailable');const meta=await metaRes.json();
+  const response=await fetch('./explore/model.glb?v=r239backface',{signal});if(!response.ok)throw new Error('model unavailable');const len=Number(response.headers.get('Content-Length')||0);if(len>maxBytes)throw new Error('model too large');
   const array=await response.arrayBuffer();if(array.byteLength>maxBytes)throw new Error('model too large');signal.throwIfAborted();onStatus('正在解析轻量模型…');
   const gltf=await new GLTFLoader().parseAsync(array,'./explore/');
   if(signal.aborted||disposed){releaseRoot(gltf.scene);throw new Error('cancelled')}root=gltf.scene;
