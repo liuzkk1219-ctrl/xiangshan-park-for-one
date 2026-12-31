@@ -27,7 +27,7 @@ export async function openViewer({signal,onStatus}){
   camera.near=Math.max(.25,span/450);camera.far=span*8;camera.updateProjectionMatrix();scene.add(new THREE.HemisphereLight(0xe6f5ff,0x81917c,2.1));sun=new THREE.DirectionalLight(0xfff1db,1.65);sun.position.copy(center).add(new THREE.Vector3(span*.5,span,span*.3));sun.target.position.copy(center);scene.add(sun,sun.target);
   // Optional only: bounded 1024px directional shadow for spatial reading; default remains low-power.
   renderer.shadowMap.enabled=false;renderer.shadowMap.type=THREE.PCFSoftShadowMap;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-span*.85;sun.shadow.camera.right=span*.85;sun.shadow.camera.top=span*.85;sun.shadow.camera.bottom=-span*.85;sun.shadow.camera.near=span*.015;sun.shadow.camera.far=span*3.2;sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.00008;sun.shadow.normalBias=span*.00012;
-  root.traverse(o=>{if(o.isMesh){o.castShadow=!([].concat(o.material||[]).some(m=>/water/i.test(m.name)));o.receiveShadow=true}});
+  root.traverse(o=>{if(o.isMesh){o.castShadow=[].concat(o.material||[]).some(m=>/^(architecture|concrete|wood|trunk|reed|crown_atlas_\d+)$/.test(m.name));o.receiveShadow=true}});
   buttons.querySelector('[data-explore-action=shadows]').setAttribute('aria-pressed','false');
   controls=new OrbitControls(camera,canvas);controls.enableDamping=false;controls.minDistance=span*.045;controls.maxDistance=span*7;controls.touches.ONE=THREE.TOUCH.ROTATE;controls.touches.TWO=THREE.TOUCH.DOLLY_PAN;controls.maxPolarAngle=1.48;controls.addEventListener('change',draw);
   homePosition.copy(center).add(new THREE.Vector3(span*.72,span*1.05,span*.95));canvas.tabIndex=0;canvas.setAttribute('aria-label','可交互轻量空间模型');
