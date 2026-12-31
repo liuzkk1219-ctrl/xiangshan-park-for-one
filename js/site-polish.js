@@ -113,6 +113,19 @@
     const process=$('.process-strip',pane);if(!process)return;
     const sub=process.previousElementSibling;if(sub&&sub.classList.contains('subsection-title')){const text=sub.firstElementChild;if(text)text.textContent='现有公开图版';}
     const note=e('p','polish-public-note','点击图版即可放大浏览设计细节，左右切换查看其他图版。本页展示网页预览，并非最终 A1 源文件、CAD 文件或无损原图。');process.before(note);
+    // The public collection is the viewing experience; unfinished A1 slots are reference only.
+    const gallery=process.parentElement, grid=$('.board-grid',pane);
+    if(gallery&&grid&&gallery.parentElement===grid.parentElement){
+      gallery.classList.add('editorial-plates');
+      grid.before(gallery);
+      const title=e('h3','editorial-board-label','A1 展位 · 方案底图预览');
+      grid.before(title);
+    }
+    if(note)note.textContent='点击图版查看细节；左右切换浏览。以下均为公开网页预览，不提供原始设计文件。';
+    if(sub&&sub.classList.contains('subsection-title')){
+      const label=sub.firstElementChild;if(label)label.textContent='公开图版 · 10 张';
+      const keys=sub.lastElementChild;if(keys)keys.classList.add('editorial-keyboard-hint');
+    }
   }
   function paneAccessibility() {
     const panes=$$('.view-pane'); if(!panes.length) return;
