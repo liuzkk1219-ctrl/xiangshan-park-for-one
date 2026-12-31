@@ -80,9 +80,6 @@ html[data-theme="dark"] {
 .polish-board-preview figcaption { padding:11px 13px; font-size:13px; color:var(--ink-secondary); line-height:1.6; }
 .polish-board-preview figcaption p { margin:0 0 9px; }
 .polish-board-preview figcaption .btn-ghost { min-height:40px; }
-.polish-plate-wrap { min-width:0; display:flex; flex-direction:column; gap:0; border:1px solid var(--hairline); border-radius:12px; overflow:hidden; background:var(--surface); }
-.polish-plate-wrap .process-item { flex:1; border:0; border-radius:0; width:100%; }
-.polish-plate-download { display:flex; min-height:44px; align-items:center; justify-content:center; color:var(--accent-bg); text-decoration:underline; text-underline-offset:3px; font-size:12px; border-top:1px solid var(--hairline); }
 .polish-public-note { display:block; margin:0 0 12px; color:var(--ink-secondary); font-size:12px; line-height:1.6; }
 .polish-skip { position:fixed; top:8px; left:12px; z-index:120; padding:12px 16px; color:var(--accent-fg); background:var(--accent-bg); transform:translateY(-150%); border-radius:8px; }
 .polish-skip:focus { transform:translateY(0); }

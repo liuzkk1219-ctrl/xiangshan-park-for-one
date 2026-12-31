@@ -96,10 +96,6 @@
     if (typeof src !== 'string' || !/^\.\/assets\/images\/[A-Za-z0-9_-]+\.webp$/.test(src)) return null;
     try { const url=new URL(src,document.baseURI); if(url.origin!==location.origin) return null; return url; } catch (_) { return null; }
   }
-  function addDownload(src, title) {
-    const url=currentPublicImage(src); if(!url) return null;
-    const a=e('a','polish-plate-download','保存 WebP 图版');a.href=url.href;a.download=url.pathname.split('/').pop();a.setAttribute('aria-label',`保存 ${title} 的当前公开 WebP 图版`);return a;
-  }
   function enhanceBoards(data) {
     const pane=$('#pane-boards'); if(!pane||pane.dataset.polished==='1') return; pane.dataset.polished='1';
     const slots=data.boards.a1Slots||[], plates=data.boards.processPlates||[];
@@ -116,11 +112,7 @@
     });
     const process=$('.process-strip',pane);if(!process)return;
     const sub=process.previousElementSibling;if(sub&&sub.classList.contains('subsection-title')){const text=sub.firstElementChild;if(text)text.textContent='现有公开图版';}
-    const note=e('p','polish-public-note','可查看并保存当前网页公开的 WebP 图版。这些是网页预览，并非最终 A1 源文件、CAD 文件或无损原图。若浏览器直接打开图像，可通过浏览器保存。');process.before(note);
-    $$('.process-item',process).forEach((button,i)=>{
-      const plate=plates[i];if(!plate)return;const down=addDownload(plate.src,plate.title);if(!down)return;
-      const wrap=e('article','polish-plate-wrap');button.before(wrap);wrap.append(button,down);
-    });
+    const note=e('p','polish-public-note','点击图版即可放大浏览设计细节，左右切换查看其他图版。本页展示网页预览，并非最终 A1 源文件、CAD 文件或无损原图。');process.before(note);
   }
   function paneAccessibility() {
     const panes=$$('.view-pane'); if(!panes.length) return;
