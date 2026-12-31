@@ -529,6 +529,7 @@
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:8px;">
               <button type="button" id="toggleMasterplanLayerBtn" class="btn-muted pressable">切换图例标注版</button>
+              <button type="button" id="openExploreBtn" class="btn-primary pressable">探索三维模型</button>
               <button type="button" id="zoomMasterplanBtn" class="btn-ghost pressable">全屏查看总平</button>
             </div>
           </div>

@@ -1,0 +1,68 @@
+{
+  "scope": "公园空间轻量沙盘",
+  "points": [
+    {
+      "id": "water_mark_look",
+      "label": "水刻",
+      "position": [
+        281.5,
+        4.8,
+        -206
+      ]
+    },
+    {
+      "id": "reed_high_p",
+      "label": "苇曦高位",
+      "position": [
+        391.5657,
+        4.2221,
+        -193.8299
+      ]
+    },
+    {
+      "id": "listening_low_water",
+      "label": "听水",
+      "position": [
+        405,
+        1.2,
+        -211
+      ]
+    },
+    {
+      "id": "mountain_open",
+      "label": "山窗高位",
+      "position": [
+        331.5,
+        4.5,
+        -156
+      ]
+    }
+  ],
+  "triangles": 184662,
+  "draws": 18,
+  "bytes": 4277224,
+  "sha256": "98be3a9c9381365727711d64a8832ddba9bd773b311f4c4baf332ea0b8b9a0e7",
+  "limits": "简化设计模型；非实景、施工测量或可行走游戏。四个原有观察点。其余节点通过二维地图查看。",
+  "material_credits": [
+    {
+      "source": "https://polyhaven.com/a/leafy_grass",
+      "license": "CC0"
+    },
+    {
+      "source": "https://polyhaven.com/a/forrest_ground_01",
+      "license": "CC0"
+    },
+    {
+      "source": "https://polyhaven.com/a/concrete_floor_01",
+      "license": "CC0"
+    },
+    {
+      "source": "https://polyhaven.com/a/fine_grained_wood",
+      "license": "CC0"
+    },
+    {
+      "source": "original procedural periodic gradient, display only",
+      "license": "original generator"
+    }
+  ]
+}

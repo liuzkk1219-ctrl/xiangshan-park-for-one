@@ -25,6 +25,8 @@
   <link rel="stylesheet" href="./styles/site-polish.css?v=r219view">
   <link rel="stylesheet" href="./styles/portfolio-language.css?v=r223detail">
   <link rel="stylesheet" href="./styles/image-queue.css?v=r208">
+  <link rel="stylesheet" href="./styles/explore.css?v=r226">
+  <script type="importmap">{"imports":{"three":"./explore/vendor/three/build/three.module.min.js","three/addons/":"./explore/vendor/three/examples/jsm/"}}</script>
 </head>
 <body>
   <!-- Sticky Apple Glass Header -->
@@ -243,7 +245,19 @@
   <script src="./js/motion-bits.js?v=r193ui"></script>
   <script src="./data/masterplan-display.data.js?v=r193"></script>
   <script src="./js/image-queue.js?v=r208"></script>
-  <script src="./js/app.js?v=r223detail2"></script>
+  <script src="./js/app.js?v=r226explore"></script>
   <script src="./js/site-polish.js?v=r223detail"></script>
+  <dialog id="exploreDialog" class="explore-dialog" aria-labelledby="exploreTitle">
+    <header class="explore-head"><div><span class="explore-kicker">空间模型 · 交互导览</span><h2 id="exploreTitle">探索一席之地 · 轻量沙盘</h2></div><button type="button" id="exploreClose" class="explore-close" aria-label="关闭三维探索">×</button></header>
+    <p id="exploreStatus" role="status" aria-live="polite">准备加载轻量模型…</p>
+    <div id="exploreCanvas" class="explore-canvas" hidden></div>
+    <div id="exploreFallback" class="explore-fallback" hidden><p>暂时无法启动三维模型。你仍可使用原交互总平浏览十景。</p><button type="button" id="exploreReturn" class="btn-muted pressable">返回总平地图</button></div>
+    <div id="exploreControls" class="explore-controls" hidden>
+      <div class="explore-actions" aria-label="模型视角操作"><button type="button" data-explore-action="left" aria-label="向左旋转">↶</button><button type="button" data-explore-action="right" aria-label="向右旋转">↷</button><button type="button" data-explore-action="in" aria-label="放大">＋</button><button type="button" data-explore-action="out" aria-label="缩小">−</button><button type="button" data-explore-action="reset">重置</button><button type="button" data-explore-action="shadows" aria-pressed="false">光影增强</button></div>
+      <label id="explorePointLabel" hidden>定位<select id="explorePoint"><option value="">全园鸟瞰</option></select></label>
+      <p>单指旋转 · 双指移动或缩放 · 键盘方向键旋转，＋/−缩放。四处设计观察点；其余节点仍可使用二维地图查看。轻量沙盘，非实地自由行走。</p>
+    </div>
+  </dialog>
+  <script src="./explore/entry.js?v=r226" defer></script>
 </body>
 </html>
