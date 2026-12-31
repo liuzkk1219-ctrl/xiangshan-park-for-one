@@ -304,3 +304,6 @@ html[data-motion="reduce"] #mobileDock .seg-btn .dock-icon { transition:none!imp
 .editorial-eco-folds .editorial-disclosure+.editorial-disclosure{border-top:0}
 .editorial-eco-fold>summary{min-height:48px;padding-block:11px}
 @media(max-width:767px){#pane-ecology .editorial-eco-pair{grid-template-columns:minmax(0,1fr)}#pane-ecology .editorial-eco-feature .diagram-media{height:clamp(200px,65vw,300px)}}
+
+/* The ecology feature heading is not the overlapping boards caption. */
+#pane-ecology .editorial-eco-feature > .editorial-board-label{margin:0 0 12px;line-height:1.4;}

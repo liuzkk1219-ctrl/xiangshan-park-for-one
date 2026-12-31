@@ -38,11 +38,11 @@
       ]
     }
   ],
-  "triangles": 96572,
-  "draws": 21,
-  "bytes": 3869524,
-  "sha256": "7fedb7b3d626d3d0c70d937266d80985f92a14df224fd2ed86b78db3edd45f12",
-  "limits": "简化设计模型，冠层为低分辨率示意；非实景、施工测量或可行走游戏。四个原有观察点。其余节点通过二维地图查看。",
+  "triangles": 96848,
+  "draws": 24,
+  "bytes": 4774464,
+  "sha256": "8b3a33ed705ba62882b1df57e3d25354c97087e8aaa33ff33fa345f292e2f059",
+  "limits": "简化设计模型，树冠与芦苇为低分辨率自然形态示意，芦苇使用原有2006处模型植被根位；非实景、施工测量或可行走游戏。四个原有观察点，其余节点通过二维地图查看。",
   "material_credits": [
     {
       "source": "https://polyhaven.com/a/leafy_grass",
@@ -71,6 +71,10 @@
     {
       "source": "CC0 leafy grass derived color variation",
       "license": "CC0 derivative and original procedural coloration"
+    },
+    {
+      "source": "https://tevy.dev/models/common-reed",
+      "license": "CC0 derivative, low-resolution projected reed silhouette"
     }
   ]
 }
