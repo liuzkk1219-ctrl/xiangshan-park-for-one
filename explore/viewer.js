@@ -24,7 +24,7 @@ export async function openViewer({signal,onStatus}){
   if(signal.aborted||disposed){releaseRoot(gltf.scene);throw new Error('cancelled')}root=gltf.scene;
   scene.add(root);const b=new THREE.Box3().setFromObject(root);if(b.isEmpty()||![...b.min,...b.max].every(Number.isFinite))throw new Error('empty model');
   b.getCenter(center);const dims=b.getSize(new THREE.Vector3());span=Math.max(dims.x,dims.y,dims.z);if(span<=0)throw new Error('invalid bounds');
-  camera.near=Math.max(.02,span/8000);camera.far=span*15;camera.updateProjectionMatrix();scene.add(new THREE.HemisphereLight(0xe6f5ff,0x81917c,2.1));sun=new THREE.DirectionalLight(0xfff1db,1.65);sun.position.copy(center).add(new THREE.Vector3(span*.5,span,span*.3));sun.target.position.copy(center);scene.add(sun,sun.target);
+  camera.near=Math.max(.25,span/450);camera.far=span*8;camera.updateProjectionMatrix();scene.add(new THREE.HemisphereLight(0xe6f5ff,0x81917c,2.1));sun=new THREE.DirectionalLight(0xfff1db,1.65);sun.position.copy(center).add(new THREE.Vector3(span*.5,span,span*.3));sun.target.position.copy(center);scene.add(sun,sun.target);
   // Optional only: bounded 1024px directional shadow for spatial reading; default remains low-power.
   renderer.shadowMap.enabled=false;renderer.shadowMap.type=THREE.PCFSoftShadowMap;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-span*.85;sun.shadow.camera.right=span*.85;sun.shadow.camera.top=span*.85;sun.shadow.camera.bottom=-span*.85;sun.shadow.camera.near=span*.015;sun.shadow.camera.far=span*3.2;sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.00008;sun.shadow.normalBias=span*.00012;
   root.traverse(o=>{if(o.isMesh){o.castShadow=!([].concat(o.material||[]).some(m=>/water/i.test(m.name)));o.receiveShadow=true}});
