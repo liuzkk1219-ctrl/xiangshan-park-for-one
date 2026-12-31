@@ -232,7 +232,7 @@
             </div>
             <div class="hero-copy">
               <div class="hero-eyebrow font-mono-num">${esc(meta.enTitle)}</div>
-              <h1 class="hero-title font-display" data-split>${esc(meta.title)}</h1>
+              <h1 class="hero-title font-display">${esc(meta.title.split(" · ")[0])}<span class="hero-title-place">${esc(meta.title.split(" · ").slice(1).join(" · "))}</span></h1>
               <p class="hero-subtitle">${esc(meta.tagline)}</p>
               <p class="hero-lead">${esc(stmt.leadBody)}</p>
               <div class="tag-row">
@@ -1620,6 +1620,9 @@
         });
       }
     });
+
+    // The accessible native selector updates the same node state and route as a map pin.
+    document.addEventListener("change", (e) => { if (e.target && e.target.id === "polishNodePicker" && getNodeById(e.target.value)) setActiveNode(e.target.value, false); });
 
     // Hash routing & slider resize sync
     function restoreRoute(routeState) {

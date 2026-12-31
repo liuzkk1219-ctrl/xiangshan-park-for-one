@@ -73,15 +73,16 @@
     const pane=$('#pane-nodes');const desc=$('.section-head .section-desc',pane);if(desc)desc.textContent='总平采用 CAD 设计资料校核，网页图片为压缩预览。点击地图编号或通过下方选择器，可打开十个节点的空间档案。原始图纸配准记录 RMS 0.607 px。';
     const tags=$$('.masterplan-toolbar .tag-pill',stage);const rms=tags.find(x=>x.textContent.includes('RMS'));if(rms)rms.textContent='原图配准记录 RMS 0.607 px';
     const panel = e('div', 'polish-node-picker');
-    const label = e('label', '', '按编号选择节点'); label.htmlFor = 'polishNodePicker';
+    const label = e('label', '', '当前游览节点'); label.htmlFor = 'polishNodePicker';
     const select = e('select'); select.id = 'polishNodePicker';
     for (const n of data.nodes) { const opt=e('option','',`${n.folio} ${n.name}${n.tier === 'core' ? '（核心）' : ''}`); opt.value=String(n.id); select.append(opt); }
-    const btn = e('button', 'btn-primary pressable', '查看档案'); btn.type='button';
-    function syncChoice() { const active=$('.mp-pin.is-active',stage); if (active && select.querySelector(`option[value="${active.dataset.pinId}"]`)) select.value=active.dataset.pinId; btn.dataset.openNode=select.value; }
-    select.addEventListener('change',()=>{ btn.dataset.openNode=select.value; });
-    label.append(select); panel.append(label,btn);
-    const map = $('.masterplan-wrap',stage); if (map) map.before(panel); else stage.prepend(panel);
-    const note = e('p','polish-pin-hint','地图编号与下方节点清单均可打开档案；总平图也可放大查看。'); panel.after(note);
+    function syncChoice() { const active=$('.mp-pin.is-active',stage); if (active && select.querySelector(`option[value="${active.dataset.pinId}"]`)) select.value=active.dataset.pinId; }
+    label.append(select); panel.append(label);
+    const map = $('.masterplan-wrap',stage), preview = $('#activeNodePreview',stage);
+    const side = e('div','editorial-map-side'); side.append(panel);
+    if (preview) side.append(preview);
+    const note = e('p','polish-pin-hint','选取节点即可在总平上定位。点击地图编号或节点清单可直接打开完整档案。'); side.append(note);
+    if (map) map.before(side); else stage.prepend(side);
     syncChoice();
     const pins = $$('.mp-pin',stage);
     function syncPinSemantics() { pins.forEach(p=>{ const active=p.classList.contains('is-active'); if(active) attrs(p,'aria-current','location'); else p.removeAttribute('aria-current'); }); syncChoice(); }
