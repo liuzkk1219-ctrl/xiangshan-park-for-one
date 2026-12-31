@@ -117,6 +117,8 @@
   function syncModalBodyLock() {
     const anyOpen = qsa(".modal-backdrop").some((m) => !m.classList.contains("is-closed"));
     document.body.classList.toggle("is-modal-open", anyOpen);
+    const dock = qs("#mobileDock");
+    if (dock) dock.inert = anyOpen;
   }
 
   function openModalEl(modalEl) {
@@ -1389,7 +1391,14 @@
   function bindEvents() {
     // Segmented nav buttons (desktop & mobile)
     qsa(".seg-btn[data-view]").forEach((btn) => {
-      btn.addEventListener("click", () => switchView(btn.dataset.view));
+      btn.addEventListener("click", (event) => {
+        if (event.isTrusted && btn.closest("#mobileDock") && event.pointerType === "touch" &&
+            state.view !== btn.dataset.view && document.documentElement.dataset.motion !== "reduce" &&
+            !window.matchMedia("(prefers-reduced-motion: reduce)").matches && typeof navigator.vibrate === "function") {
+          try { navigator.vibrate(9); } catch (_) {}
+        }
+        switchView(btn.dataset.view);
+      });
     });
 
     // Header utility buttons
