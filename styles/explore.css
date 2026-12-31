@@ -14,7 +14,7 @@
 html[data-motion="reduce"] .explore-dialog button{transform:none!important}
 .explore-canvas{position:relative}.explore-pin{position:absolute;z-index:2;transform:translate(-50%,-50%);min-width:44px;min-height:44px;border-radius:50%;border:1px solid #fff;background:#151515e8;color:#fff;font:600 12px/1 system-ui,sans-serif;box-shadow:0 2px 8px #0004;cursor:pointer}
 .explore-pin:active{transform:translate(-50%,-50%) scale(.96)!important}
-@media(prefers-reduced-motion:reduce){.explore-pin:active{transform:translate(-50%,-50%)!important}}
-html[data-motion="reduce"] .explore-pin:active{transform:translate(-50%,-50%)!important}
+@media(prefers-reduced-motion:reduce){.explore-dialog .explore-pin{transform:translate(-50%,-50%)!important}}
+html[data-motion="reduce"] .explore-dialog .explore-pin{transform:translate(-50%,-50%)!important}
 #openExploreBtn{min-height:44px}
 .explore-actions button[aria-pressed="true"]{background:var(--accent-bg);color:var(--accent-fg)}

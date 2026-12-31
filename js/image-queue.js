@@ -41,10 +41,11 @@
     if(!scope)return 0;
     let n=0;
     for(const img of scope.querySelectorAll('img[data-xs-src]')){
-      if(img.closest('[hidden]'))continue;
+      if(img.closest('[hidden],details:not([open])'))continue;
       if(load(img,img.dataset.xsSrc))n++;
     }
     return n;
   }
+  document.addEventListener('toggle',event=>{const d=event.target;if(d.tagName==='DETAILS'&&d.open&&(!d.closest('.view-pane')||d.closest('.view-pane.is-active')))activateScope(d);},true);
   window.XiangshanImages=Object.freeze({attrs,prepare,load,activateScope,dimensions:Object.freeze(dimensions)});
 })();

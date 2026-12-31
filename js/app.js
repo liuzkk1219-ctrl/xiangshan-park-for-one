@@ -931,7 +931,7 @@
 
     syncAllSliders(Boolean(options.instant));
     if (nextView === "nodes") ensureMapLoaded();
-    window.XiangshanImages.activateScope(qs("#pane-" + nextView));
+    if (!options.deferImages) window.XiangshanImages.activateScope(qs("#pane-" + nextView));
     document.dispatchEvent(new CustomEvent("xiangshan:viewchange", { detail: { view: nextView } }));
     if (!options.skipHash) pushRoute(nextView);
 
@@ -1658,7 +1658,8 @@
 
     const initialRoute = parseRouteHash();
     if (initialRoute.node) setActiveNode(initialRoute.node, false, { skipHash: true });
-    switchView(initialRoute.view, { instant: true, skipHash: true, keepScroll: true });
+    switchView(initialRoute.view, { instant: true, skipHash: true, keepScroll: true, deferImages: true });
+    requestAnimationFrame(() => window.XiangshanImages.activateScope(qs("#pane-" + state.view)));
 
     requestAnimationFrame(() => syncAllSliders(true));
     if (document.fonts && document.fonts.ready) {

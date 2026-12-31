@@ -166,6 +166,47 @@
     const fObs=new MutationObserver(syncFilters); filters.forEach(f=>fObs.observe(f,{attributes:true,attributeFilter:['class']}));syncFilters();
     const hint=$('#nodeCountHint'); if(hint){attrs(hint,'role','status');attrs(hint,'aria-live','polite');}
   }
+  function editorialFold(label, nodes, description) {
+    const fold=e('details','editorial-disclosure editorial-eco-fold');
+    fold.append(e('summary','',label));
+    const body=e('div','editorial-archive-body');
+    if(description)body.append(e('p','polish-public-note',description));
+    nodes.forEach(node=>body.append(node));
+    fold.append(body);
+    return fold;
+  }
+  function enhanceEcology() {
+    const pane=$('#pane-ecology'),stack=pane&&$('.section-stack',pane);
+    if(!stack||pane.dataset.editorialEco==='1')return;
+    const head=$('.section-head',stack),title=head&&$('.section-title',head),desc=head&&$('.section-desc',head);
+    const elev=$('.elevation-bar-list',stack),sponge=$('.sponge-grid',stack)?.closest('section');
+    const plant=$('.eco-grid',stack)?.closest('section');
+    const diag=$('.diagram-card',stack)?.closest('section'),survey=$('.survey-grid',stack)?.closest('section');
+    const cards=diag?$$('.diagram-card',diag):[];
+    const byIndex=index=>cards.find(card=>$('[data-lb-index="'+index+'"]',card));
+    const ecology=byIndex(4),section=byIndex(5);
+    if(!head||!elev||!sponge||!plant||!diag||!survey||cards.length!==7||!ecology||!section)return;
+    pane.dataset.editorialEco='1';
+    const intro=desc?.textContent.trim();
+    if(title)title.textContent='水岸、地形与生境';
+    const eyebrow=$('.section-eyebrow',head);if(eyebrow)eyebrow.textContent='WATER · LAND · HABITAT';
+    if(desc)desc.textContent='从 +4.80 m 高地缓降至 +0.60 m 外河暂定常水位，组织亲水路径与湿地生境。';
+    const featured=e('section','editorial-eco-feature');
+    const heading=e('h3','editorial-board-label','读懂水岸');
+    const grid=e('div','editorial-eco-pair');
+    grid.append(ecology,section);featured.append(heading,grid);
+    head.after(featured);
+    const folds=e('div','editorial-eco-folds');
+    folds.append(editorialFold('其余场地分析图 · 5 张',[diag]),
+      editorialFold('竖向控制 · 9 处标高',[elev],intro),
+      editorialFold('海绵系统 · 5 步净化',[sponge]),
+      editorialFold('植物配置 · 4 类群落',[plant]),
+      editorialFold('原始卫星影像参考 · 4 张',[survey],'影像日期未核，仅作区位参考，非现场实拍。'));
+    stack.append(folds);
+    const dt=$('.subsection-title > span:first-child',diag),count=$('.subsection-title > span:last-child',diag);
+    if(dt)dt.textContent='场地分析图';
+    if(count)count.textContent='5 张补充图版';
+  }
   function currentPublicImage(src) {
     if (typeof src !== 'string' || !/^\.\/assets\/images\/[A-Za-z0-9_-]+\.webp$/.test(src)) return null;
     try { const url=new URL(src,document.baseURI); if(url.origin!==location.origin) return null; return url; } catch (_) { return null; }
@@ -192,8 +233,13 @@
     if(gallery&&grid&&gallery.parentElement===grid.parentElement){
       gallery.classList.add('editorial-plates');
       grid.before(gallery);
-      const title=e('h3','editorial-board-label','A1 展位 · 方案底图预览');
-      grid.before(title);
+      if(slots.length && slots.every(slot=>slot.status!=='ready')){
+        const boardHistory=editorialFold('方案版式记录 · 最终展板未公开',[grid],'此处保留早期 A1 版式与方案底图，仅供回顾；最终展板未公开。');
+        gallery.after(boardHistory);
+        const badge=$('.tag-pill',header);if(badge)badge.textContent=plates.length+' 张公开图版';
+      }else{
+        const title=e('h3','editorial-board-label','A1 展位 · 方案底图预览');grid.before(title);
+      }
     }
     if(note)note.textContent='点击图版查看细节；左右切换浏览。以下均为公开网页预览，不提供原始设计文件。';
     if(sub&&sub.classList.contains('subsection-title')){
@@ -240,7 +286,7 @@
   }
   function init(){
     const data=window.XIANGSHAN_DATA;if(!data||!data.meta||!data.meta.statement)return;
-    enhanceOverview(data); enhanceAnchors(data); enhanceMap(data); enhanceBoards(data);
+    enhanceOverview(data); enhanceAnchors(data); enhanceMap(data); enhanceEcology(); enhanceBoards(data);
     window.XiangshanImages.activateScope($('.view-pane.is-active'));
     paneAccessibility(); dialogAccessibility();
     // A visible in-page setting on overview as well as footer, without crowding mobile header.
