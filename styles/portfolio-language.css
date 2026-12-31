@@ -159,8 +159,8 @@ html[data-motion="reduce"] .pressable:is(:active,.is-pressed){transform:none!imp
   .editorial-plates .process-item:nth-child(-n+2) { grid-column:auto; }
 }
 @media(max-width:767px) {
-  html { scroll-padding-top:116px; }
-  @supports (overflow:clip) { html,body { overflow-x:clip; } }
+  html { scroll-padding-top:calc(116px + env(safe-area-inset-top)); }
+  
   .glass-header { padding-top:env(safe-area-inset-top); }
   .site-header-inner { height:52px; }
   #mobileDock { position:relative;left:auto;bottom:auto;transform:none;width:auto;max-width:none;margin:0;padding:0 14px 7px;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;border:0;border-radius:0;box-shadow:none; }
@@ -178,8 +178,9 @@ html[data-motion="reduce"] .pressable:is(:active,.is-pressed){transform:none!imp
   .editorial-plates .process-item { display:grid;grid-template-columns:minmax(90px,32%) minmax(0,1fr);gap:14px;align-items:center;border-bottom:1px solid var(--hairline);padding:14px 0; }
   .editorial-plates .process-item:nth-child(-n+2) { display:flex;gap:0;padding:0 0 24px;margin-bottom:22px; }
   .editorial-plates .process-item-media { border-radius:11px;width:100%; }
-  .editorial-plates .process-item:nth-child(-n+2) .process-item-media { border-radius:16px;aspect-ratio:auto; }
-  .editorial-plates .process-item:nth-child(-n+2) .process-item-media img { width:100%;height:auto;max-height:65vh;object-fit:contain; }
+  .editorial-plates .process-item:nth-child(-n+2) .process-item-media { border-radius:16px;aspect-ratio:16/9; }
+  .editorial-plates .process-item:nth-child(2) .process-item-media { aspect-ratio:5040/4900; }
+  .editorial-plates .process-item:nth-child(-n+2) .process-item-media img { width:100%;height:100%;object-fit:contain; }
   .editorial-plates .process-item-cap { padding:0;overflow-wrap:anywhere; }
   .editorial-plates .process-item:nth-child(-n+2) .process-item-cap { padding:12px 1px 0; }
   .editorial-board-label { margin:6px 0 -16px; }
@@ -187,3 +188,6 @@ html[data-motion="reduce"] .pressable:is(:active,.is-pressed){transform:none!imp
   .lightbox-nav-btn { width:44px;height:44px; }
   .lightbox-ctrl-btn { min-height:44px; }
 }
+
+/* A visible sticky header needs a non-scrolling flex ancestor. Clip horizontal overflow, not vertical. */
+@supports (overflow:clip) { body { overflow-x:clip; overflow-y:visible; } body.is-modal-open { overflow:hidden; } }
