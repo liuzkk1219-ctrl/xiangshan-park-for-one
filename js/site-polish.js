@@ -1,0 +1,175 @@
+/* Progressive editorial and accessibility enhancement; original app owns routing, node IDs, QR and galleries. */
+(function () {
+  'use strict';
+  const root = document.documentElement;
+  const motionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  const motionKey = 'xiangshan_reduce_motion';
+  let manualReduce = false;
+  try { manualReduce = localStorage.getItem(motionKey) === '1'; } catch (_) {}
+  function effectiveReduce() { return manualReduce || Boolean(motionQuery && motionQuery.matches); }
+  function applyMotion() {
+    root.dataset.motion = effectiveReduce() ? 'reduce' : 'full';
+    document.querySelectorAll('[data-polish-motion-toggle]').forEach(btn => {
+      btn.textContent = effectiveReduce() ? '动效：已减少' : '动效：开启';
+      btn.setAttribute('aria-pressed', String(effectiveReduce()));
+      btn.title = motionQuery && motionQuery.matches ? '当前已遵循系统减少动效设置' : '切换网页动效（保留设置）';
+      btn.disabled = Boolean(motionQuery && motionQuery.matches);
+    });
+    if (effectiveReduce()) {
+      document.querySelectorAll('[data-decrypt]').forEach(el => {
+        if (el._mbDecryptRaf) cancelAnimationFrame(el._mbDecryptRaf);
+        if (el.dataset.decryptText) el.textContent = el.dataset.decryptText;
+      });
+      document.querySelectorAll('.mb-magnet-active').forEach(el => { el.classList.remove('mb-magnet-active'); el.style.transform = ''; });
+    } else if (window.MotionBits) {
+      // Existing motion library owns the bindings and avoids duplicate binding.
+      if (typeof window.MotionBits.bindMagnet === 'function') window.MotionBits.bindMagnet(document);
+      if (typeof window.MotionBits.initClickSpark === 'function') window.MotionBits.initClickSpark();
+    }
+  }
+  // This script is loaded before DOMContentLoaded, so existing motion init sees the saved choice.
+  root.dataset.motion = effectiveReduce() ? 'reduce' : 'full';
+  if (motionQuery) {
+    if (motionQuery.addEventListener) motionQuery.addEventListener('change', applyMotion);
+    else if (motionQuery.addListener) motionQuery.addListener(applyMotion);
+  }
+  const $ = (sel, scope = document) => scope.querySelector(sel);
+  const $$ = (sel, scope = document) => Array.from(scope.querySelectorAll(sel));
+  function e(tag, cls, text) { const el = document.createElement(tag); if (cls) el.className = cls; if (text != null) el.textContent = text; return el; }
+  function attrs(el, key, value) { if (el && el.getAttribute(key) !== value) el.setAttribute(key, value); }
+  function inert(el, state) { if (!el) return; if ('inert' in el) el.inert = state; else el.toggleAttribute('inert', state); }
+  function motionButton() {
+    const btn = e('button', 'polish-motion-btn'); btn.type = 'button'; btn.setAttribute('data-polish-motion-toggle', '');
+    btn.addEventListener('click', () => { manualReduce = !manualReduce; try { localStorage.setItem(motionKey, manualReduce ? '1' : '0'); } catch (_) {} applyMotion(); });
+    return btn;
+  }
+  function enhanceOverview(data) {
+    const pane = $('#pane-overview'); const hero = $('.hero-copy', pane); if (!hero || hero.dataset.polished === '1') return;
+    hero.dataset.polished = '1';
+    const sub = $('.hero-subtitle', hero), lead = $('.hero-lead', hero), tags = $('.tag-row', hero), actions = $('.hero-actions', hero);
+    if (!sub || !lead || !actions) return;
+    const originalTagline = sub.textContent.trim(), originalLead = lead.textContent.trim();
+    sub.textContent = data.meta.statement.solitudeTitle;
+    lead.textContent = '从住区到水岸，经过林下小径、观景廊与穿苇缓坡。可以停在树荫里，也可以走到水边；离人群多远，自己决定。';
+    const nodes = $('[data-go-view="nodes"]', actions), anchors = $('[data-go-view="anchors"]', actions), boards = $('[data-go-view="boards"]', actions);
+    if (nodes && anchors) {
+      nodes.classList.remove('btn-ghost','btn-muted'); nodes.classList.add('btn-primary'); nodes.textContent = '沿总平游览十景';
+      anchors.classList.remove('btn-primary','btn-muted'); anchors.classList.add('btn-ghost'); anchors.removeAttribute('data-magnet'); anchors.textContent = '四核空间';
+      actions.prepend(nodes); actions.append(anchors);
+    }
+    const details = e('details', 'polish-context'); details.append(e('summary', '', '场地背景与设计说明'));
+    details.append(e('p', '', originalTagline), e('p', '', originalLead));
+    if (tags) details.append(tags);
+    if (boards) { boards.className = 'polish-text-action'; boards.textContent = '现有公开图版与展板'; details.append(boards); }
+    actions.after(details);
+    const caption = $('.hero-media-caption > span:first-child', pane); if (caption) caption.textContent = '方案鸟瞰效果图 · 查看大图';
+    const img = $('.hero-media img', pane); if (img) { img.alt = '一席之地 · 香山湿地公园方案鸟瞰效果图'; img.fetchPriority = 'high'; }
+    const story = $('.gradient-track', pane)?.closest('section'), metrics = $('.metric-grid.is-six', pane)?.closest('section');
+    if (story && metrics && story.parentElement === metrics.parentElement) metrics.before(story);
+    const footer = $('.site-footer-inner'); if (footer && !footer.querySelector('[data-polish-motion-toggle]')) footer.append(motionButton());
+  }
+  function enhanceMap(data) {
+    const stage = $('#pane-nodes .masterplan-stage'); if (!stage || stage.querySelector('.polish-node-picker')) return;
+    const pane=$('#pane-nodes');const desc=$('.section-head .section-desc',pane);if(desc)desc.textContent='总平采用 CAD 设计资料校核，网页图片为压缩预览。点击地图编号或通过下方选择器，可打开十个节点的空间档案。原始图纸配准记录 RMS 0.607 px。';
+    const tags=$$('.masterplan-toolbar .tag-pill',stage);const rms=tags.find(x=>x.textContent.includes('RMS'));if(rms)rms.textContent='原图配准记录 RMS 0.607 px';
+    const panel = e('div', 'polish-node-picker');
+    const label = e('label', '', '按编号选择节点'); label.htmlFor = 'polishNodePicker';
+    const select = e('select'); select.id = 'polishNodePicker';
+    for (const n of data.nodes) { const opt=e('option','',`${n.folio} ${n.name}${n.tier === 'core' ? '（核心）' : ''}`); opt.value=String(n.id); select.append(opt); }
+    const btn = e('button', 'btn-primary pressable', '查看档案'); btn.type='button';
+    function syncChoice() { const active=$('.mp-pin.is-active',stage); if (active && select.querySelector(`option[value="${active.dataset.pinId}"]`)) select.value=active.dataset.pinId; btn.dataset.openNode=select.value; }
+    select.addEventListener('change',()=>{ btn.dataset.openNode=select.value; });
+    label.append(select); panel.append(label,btn);
+    const map = $('.masterplan-wrap',stage); if (map) map.before(panel); else stage.prepend(panel);
+    const note = e('p','polish-pin-hint','地图编号与下方节点清单均可打开档案；总平图也可放大查看。'); panel.after(note);
+    syncChoice();
+    const pins = $$('.mp-pin',stage);
+    function syncPinSemantics() { pins.forEach(p=>{ const active=p.classList.contains('is-active'); if(active) attrs(p,'aria-current','location'); else p.removeAttribute('aria-current'); }); syncChoice(); }
+    const pinObs = new MutationObserver(syncPinSemantics); pins.forEach(p=>pinObs.observe(p,{attributes:true,attributeFilter:['class']})); syncPinSemantics();
+    const filters = $$('.filter-pill', $('#pane-nodes'));
+    const filterBar = $('.node-filter-bar', $('#pane-nodes')); if(filterBar) attrs(filterBar,'role','group');
+    function syncFilters(){filters.forEach(f=>attrs(f,'aria-pressed',String(f.classList.contains('is-active'))));}
+    const fObs=new MutationObserver(syncFilters); filters.forEach(f=>fObs.observe(f,{attributes:true,attributeFilter:['class']}));syncFilters();
+    const hint=$('#nodeCountHint'); if(hint){attrs(hint,'role','status');attrs(hint,'aria-live','polite');}
+  }
+  function currentPublicImage(src) {
+    if (typeof src !== 'string' || !/^\.\/assets\/images\/[A-Za-z0-9_-]+\.webp$/.test(src)) return null;
+    try { const url=new URL(src,document.baseURI); if(url.origin!==location.origin) return null; return url; } catch (_) { return null; }
+  }
+  function addDownload(src, title) {
+    const url=currentPublicImage(src); if(!url) return null;
+    const a=e('a','polish-plate-download','保存 WebP 图版');a.href=url.href;a.download=url.pathname.split('/').pop();a.setAttribute('aria-label',`保存 ${title} 的当前公开 WebP 图版`);return a;
+  }
+  function enhanceBoards(data) {
+    const pane=$('#pane-boards'); if(!pane||pane.dataset.polished==='1') return; pane.dataset.polished='1';
+    const slots=data.boards.a1Slots||[], plates=data.boards.processPlates||[];
+    const title=$('.section-title',pane); if(title) title.textContent='展板与公开图版';
+    const header=$('.section-head',pane); if(header){ const tag=$('.tag-pill',header); const ready=slots.filter(s=>s.status==='ready').length; if(tag) tag.textContent=ready?`${plates.length} 张公开图版 · A1 已公开 ${ready}/${slots.length}`:`${plates.length} 张公开图版 · A1 成图待整理`; }
+    $$('.board-frame',pane).forEach((card,i)=>{
+      const slot=slots[i], placeholder=$('.board-placeholder',card); if(!slot||!placeholder||slot.status==='ready'||!currentPublicImage(slot.previewSrc)) return;
+      const preview=e('figure','polish-board-preview'); preview.style.margin='0';
+      const image=e('img'); window.XiangshanImages.prepare(image,slot.previewSrc,false); image.alt=`${slot.title} · 当前公开底图预览`;
+      const cap=e('figcaption');cap.append(e('p','','A1 最终成图尚未公开。下方为本展位对应的现有方案底图。'));
+      const btn=$('[data-lb-single]',placeholder);if(btn){btn.textContent='查看当前底图';cap.append(btn);}
+      preview.append(image,cap);placeholder.replaceWith(preview);
+      const badges=$$('.board-badge',card); badges.forEach(b=>{if(b.textContent.trim()==='待接入')b.textContent='成图待整理';});
+    });
+    const process=$('.process-strip',pane);if(!process)return;
+    const sub=process.previousElementSibling;if(sub&&sub.classList.contains('subsection-title')){const text=sub.firstElementChild;if(text)text.textContent='现有公开图版';}
+    const note=e('p','polish-public-note','可查看并保存当前网页公开的 WebP 图版。这些是网页预览，并非最终 A1 源文件、CAD 文件或无损原图。若浏览器直接打开图像，可通过浏览器保存。');process.before(note);
+    $$('.process-item',process).forEach((button,i)=>{
+      const plate=plates[i];if(!plate)return;const down=addDownload(plate.src,plate.title);if(!down)return;
+      const wrap=e('article','polish-plate-wrap');button.before(wrap);wrap.append(button,down);
+    });
+  }
+  function paneAccessibility() {
+    const panes=$$('.view-pane'); if(!panes.length) return;
+    function syncPanes(){panes.forEach(p=>{const open=p.classList.contains('is-active');inert(p,!open);attrs(p,'aria-hidden',String(!open));attrs(p,'tabindex','-1');});}
+    const obs=new MutationObserver(syncPanes);panes.forEach(p=>obs.observe(p,{attributes:true,attributeFilter:['class']}));syncPanes();
+    const skip=e('a','polish-skip','跳到当前页面内容');skip.href='#viewStage';
+    skip.addEventListener('click',ev=>{ev.preventDefault();const p=$('.view-pane.is-active');if(p){p.focus({preventScroll:true});p.scrollIntoView({block:'start',behavior:effectiveReduce()?'auto':'smooth'});}});document.body.prepend(skip);
+  }
+  function dialogAccessibility() {
+    const modals=$$('.modal-backdrop'); if(!modals.length) return;
+    const background=[$('.glass-header'),$('.site-main'),$('.site-footer'),$('#mobileDock')].filter(Boolean);
+    const restore=new Map();let stack=[];
+    const getFocusable=m=>$$('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])',m).filter(el=>el.getClientRects().length>0&&getComputedStyle(el).visibility!=='hidden'&&!el.closest('[inert]'));
+    const isOpen=m=>!m.classList.contains('is-closed');
+    function syncDialogs(){
+      const priorTop=stack[stack.length-1];const opened=modals.filter(isOpen);let closedTop=null;
+      if(priorTop&&!opened.includes(priorTop)) closedTop=priorTop;
+      stack=stack.filter(m=>opened.includes(m));
+      for(const m of opened)if(!stack.includes(m)){const focused=document.activeElement;const inherited=closedTop&&closedTop.contains(focused)?restore.get(closedTop):null;restore.set(m,inherited||focused);stack.push(m);}
+      const top=stack[stack.length-1]||null;
+      background.forEach(el=>inert(el,Boolean(top)));
+      modals.forEach(m=>{const active=m===top;inert(m,!active);attrs(m,'aria-hidden',String(!active));attrs(m,'aria-modal',String(active));});
+      if(top&&top!==priorTop){
+        const candidate=closedTop&&restore.get(closedTop);if(candidate&&top.contains(candidate)&&candidate.isConnected)candidate.focus({preventScroll:true});
+        if(!top.contains(document.activeElement)){const input=top.id==='searchModal'?$('#searchInput',top):null;const target=input||getFocusable(top)[0]||top; if(target===top)attrs(top,'tabindex','-1');target.focus({preventScroll:true});}
+      }else if(!top&&closedTop){const saved=restore.get(closedTop);const target=saved&&saved.isConnected&&!saved.closest('[inert]')?saved:$$('.seg-btn.active').find(b=>b.getClientRects().length>0)||$('.view-pane.is-active');if(target)target.focus({preventScroll:true});}
+      else if(top&&!top.contains(document.activeElement)){const target=getFocusable(top)[0]||top;attrs(top,'tabindex','-1');target.focus({preventScroll:true});}
+      for(const m of Array.from(restore.keys()))if(!opened.includes(m))restore.delete(m);
+    }
+    const obs=new MutationObserver(syncDialogs);modals.forEach(m=>obs.observe(m,{attributes:true,attributeFilter:['class']}));
+    const nodeContent=$('#nodeModalContent'); if(nodeContent)obs.observe(nodeContent,{childList:true});syncDialogs();
+    document.addEventListener('keydown',ev=>{
+      if(ev.key!=='Tab')return;const top=stack[stack.length-1];if(!top)return;const all=getFocusable(top);if(!all.length){ev.preventDefault();top.focus();return;}
+      const first=all[0],last=all[all.length-1],active=document.activeElement;
+      if(ev.shiftKey&&(active===first||!top.contains(active))){ev.preventDefault();last.focus();}else if(!ev.shiftKey&&(active===last||!top.contains(active))){ev.preventDefault();first.focus();}
+    },true);
+    const folio=$('#shareFolio');if(folio){const sync=()=>attrs(folio,'aria-expanded',String(folio.classList.contains('is-open')));new MutationObserver(sync).observe(folio,{attributes:true,attributeFilter:['class']});sync();}
+  }
+  function init(){
+    const data=window.XIANGSHAN_DATA;if(!data||!data.meta||!data.meta.statement)return;
+    enhanceOverview(data); enhanceMap(data); enhanceBoards(data);
+    window.XiangshanImages.activateScope($('.view-pane.is-active'));
+    paneAccessibility(); dialogAccessibility();
+    // A visible in-page setting on overview as well as footer, without crowding mobile header.
+    const details=$('.polish-context');if(details&&!details.querySelector('[data-polish-motion-toggle]'))details.append(e('p','', '阅读设置：'),motionButton());
+    applyMotion();
+  }
+  function syncThemeChrome(){ const meta=$('meta[name="theme-color"]');if(meta)meta.content=root.dataset.theme==='dark'?'#000000':'#f5f5f7'; }
+  new MutationObserver(syncThemeChrome).observe(root,{attributes:true,attributeFilter:['data-theme']});
+  syncThemeChrome();
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true}); else init();
+})();

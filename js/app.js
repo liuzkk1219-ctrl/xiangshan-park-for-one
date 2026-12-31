@@ -54,6 +54,54 @@
   function getNodeById(id) {
     return DATA.nodes.find((n) => n.id === String(id)) || DATA.nodes[0];
   }
+  // Current web images have different display crops. Original CAD data remains unchanged.
+  function mapLayer(mode) {
+    return window.XIANGSHAN_MAP_DISPLAY && window.XIANGSHAN_MAP_DISPLAY.layers[mode];
+  }
+  function displayPinPoint(node, mode) {
+    const layer = mapLayer(mode || state.masterplanMode);
+    return layer && layer.points[node.id] ? layer.points[node.id].displayPct : node.planPct;
+  }
+  function syncDisplayMapPins() {
+    qsa(".mp-pin").forEach(pin => {
+      const pt = displayPinPoint(getNodeById(pin.dataset.pinId));
+      pin.style.left = pt.x + "%";
+      pin.style.top = pt.y + "%";
+      pin.classList.toggle("is-top", pt.y < 18);
+      pin.classList.toggle("is-right", pt.x > 74);
+      pin.classList.toggle("is-left", pt.x < 24);
+    });
+  }
+  function ensureMapLoaded() {
+    const img = qs("#masterplanImg");
+    if (!img) return;
+    const layer = mapLayer(state.masterplanMode);
+    if (layer) { img.width = layer.width; img.height = layer.height; }
+    const src = state.masterplanMode === "legend" ? DATA.meta.masterplanLegend : DATA.meta.masterplanBase;
+    img.fetchPriority = "high";
+    window.XiangshanImages.load(img, src);
+    syncDisplayMapPins();
+  }
+  function parseRouteHash() {
+    const raw = (window.location.hash || "").replace(/^#/, "");
+    const split = raw.split("?");
+    const view = VIEWS.includes(split[0]) ? split[0] : "overview";
+    const params = new URLSearchParams(split[1] || "");
+    const node = params.get("node");
+    return { view, node: view === "nodes" ? (DATA.nodes.some(n => n.id === node) ? node : "04") : null };
+  }
+  function routeHash(view) {
+    return "#" + view + (view === "nodes" ? "?node=" + encodeURIComponent(state.activeNodeId) : "");
+  }
+  function pushRoute(view) {
+    const hash = routeHash(view);
+    if (window.location.hash === hash) return;
+    try {
+      history.replaceState(Object.assign({}, history.state || {}, { xiangshanScrollY: window.scrollY }), "", window.location.href);
+      history.pushState({ xiangshanScrollY: 0 }, "", hash);
+    } catch (_) { window.location.hash = hash; }
+  }
+
 
   function showToast(msg) {
     const el = qs("#toastEl");
@@ -77,6 +125,7 @@
     modalEl.classList.remove("is-closed");
     modalEl.setAttribute("aria-hidden", "false");
     syncModalBodyLock();
+    document.dispatchEvent(new CustomEvent("xiangshan:modalopen"));
   }
 
   function closeModalEl(modalEl) {
@@ -146,7 +195,7 @@
         (s, idx) => `
       <button type="button" class="strategy-card pressable" data-lb-group="strategies" data-lb-index="${idx}" style="text-align:left;">
         <div class="strategy-card-media">
-          <img src="${esc(s.src)}" alt="${esc(s.title)}" loading="lazy" decoding="async">
+          <img ${window.XiangshanImages.attrs(s.src, false)} alt="${esc(s.title)}">
         </div>
         <div class="strategy-card-body">
           <span class="font-mono-num" style="font-size:11px;color:var(--ink-muted);">${esc(s.step)}</span>
@@ -173,7 +222,7 @@
         <section class="hero-card">
           <div class="hero-grid">
             <div class="hero-media" role="button" tabindex="0" data-lb-single="${esc(meta.heroImage)}" data-lb-title="${esc(meta.title)} · 全园鸟瞰透视" data-lb-caption="${esc(meta.location)}｜${esc(meta.tagline)}" aria-label="点击全屏查看鸟瞰图">
-              <img src="${esc(meta.heroImage)}" alt="一席之地 · 香山湿地公园全园鸟瞰透视" decoding="async">
+              <img ${window.XiangshanImages.attrs(meta.heroImage, true)} alt="一席之地 · 香山湿地公园全园鸟瞰透视">
               <div class="hero-media-caption">
                 <span>全园鸟瞰透视 · 点击暗房放大</span>
                 <span class="font-mono-num">${esc(meta.area)} · ${esc(meta.maxRamp)}</span>
@@ -291,7 +340,7 @@
                   .map(
                     (ex, exIdx) => `
                   <button type="button" class="anchor-thumb pressable" data-open-node-gallery="${esc(node.id)}" data-gallery-idx="${exIdx + 1}" aria-label="${esc(ex.caption)}">
-                    <img src="${esc(ex.src)}" alt="${esc(ex.caption)}" loading="lazy" decoding="async">
+                    <img ${window.XiangshanImages.attrs(ex.src, false)} alt="${esc(ex.caption)}">
                     <span class="anchor-thumb-label">${exIdx === 0 ? "深化图" : "细部 " + (exIdx + 1)}</span>
                   </button>`
                   )
@@ -307,7 +356,7 @@
         <article class="anchor-card ${idx % 2 === 1 ? "is-reverse" : ""}" id="anchor-${esc(node.id)}">
           <div class="anchor-media">
             <div class="anchor-main-frame" role="button" tabindex="0" data-open-node-gallery="${esc(node.id)}" data-gallery-idx="0" aria-label="暗房查看 ${esc(node.name)} 效果图">
-              <img src="${esc(node.image)}" alt="${esc(node.name)} · ${esc(node.subtitle)}" loading="lazy" decoding="async">
+              <img ${window.XiangshanImages.attrs(node.image, false)} alt="${esc(node.name)} · ${esc(node.subtitle)}">
             </div>
             ${thumbsHtml}
           </div>
@@ -385,10 +434,11 @@
       .map((node) => {
         const isCore = node.tier === "core";
         const isActive = node.id === state.activeNodeId;
+        const displayPt = displayPinPoint(node);
         const edgeClasses = [
-          node.planPct.y < 18 ? "is-top" : "",
-          node.planPct.x > 74 ? "is-right" : "",
-          node.planPct.x < 24 ? "is-left" : ""
+          displayPt.y < 18 ? "is-top" : "",
+          displayPt.x > 74 ? "is-right" : "",
+          displayPt.x < 24 ? "is-left" : ""
         ]
           .filter(Boolean)
           .join(" ");
@@ -397,7 +447,7 @@
           type="button"
           class="mp-pin ${isCore ? "is-core" : ""} ${isActive ? "is-active" : ""}${edgeClasses ? " " + edgeClasses : ""}"
           data-pin-id="${esc(node.id)}"
-          style="left:${node.planPct.x}%;top:${node.planPct.y}%;"
+          style="left:${displayPt.x}%;top:${displayPt.y}%;"
           aria-label="节点 ${esc(node.folio)} ${esc(node.name)}（${isCore ? "一级核心主角" : "次级支撑节点"}）"
         >
           ${esc(node.folio)}
@@ -412,7 +462,7 @@
         return `
         <button type="button" class="node-card pressable ${node.id === state.activeNodeId ? "is-highlighted" : ""}" data-node-card="${esc(node.id)}" data-node-tier="${esc(node.tier)}">
           <div class="node-card-media">
-            <img src="${esc(node.image)}" alt="${esc(node.folio)} ${esc(node.name)}" loading="lazy" decoding="async">
+            <img ${window.XiangshanImages.attrs(node.image, false)} alt="${esc(node.folio)} ${esc(node.name)}">
             <span class="node-card-badge font-mono-num">${esc(node.folio)}</span>
             ${isCore ? `<span class="node-card-star">★ ${esc(node.chapter)}</span>` : ""}
           </div>
@@ -434,7 +484,7 @@
       .map((inf) => {
         const mediaHtml = inf.image
           ? `<div class="infra-card-media" role="button" tabindex="0" data-lb-single="${esc(inf.image)}" data-lb-title="${esc(inf.name)}" data-lb-caption="${esc(inf.summary)}" aria-label="放大查看 ${esc(inf.name)}">
-              <img src="${esc(inf.image)}" alt="${esc(inf.name)}" loading="lazy" decoding="async">
+              <img ${window.XiangshanImages.attrs(inf.image, false)} alt="${esc(inf.name)}">
             </div>`
           : `<div class="infra-card-media" style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;text-align:center;cursor:default;">
               <div class="font-mono-num" style="font-size:24px;font-weight:700;color:var(--ink);">20 位</div>
@@ -462,7 +512,7 @@
             <div class="section-eyebrow font-mono-num">CLOCKWISE 10-NODE TOUR · CALIBRATED MASTERPLAN</div>
             <h2 class="section-title font-display">顺时针 10 景游览与交互总平面</h2>
             <p class="section-desc">
-              10 处坐标直接反算自 CAD 红线配准彩平（5040 × 4900 px，RMS 0.607 px）。点击任意编号圆点即可定位并开启该节点的空间档案与效果图。
+              保留原 CAD 红线配准资料（5040 × 4900 px，RMS 0.607 px）；网页两版裁切总平的交互圆点按图中实际 10 处编号定位。点击圆点或下方视点列表，查看节点档案与效果图。
             </p>
           </div>
         </div>
@@ -482,7 +532,7 @@
           </div>
 
           <div class="masterplan-wrap" id="masterplanWrap">
-            <img id="masterplanImg" src="${esc(DATA.meta.masterplanBase)}" alt="香山湿地公园校准彩色总平面图" decoding="async">
+            <img id="masterplanImg" data-src="${esc(DATA.meta.masterplanBase)}" width="1800" height="1365" alt="香山湿地公园彩色总平面图" decoding="async">
             <div id="masterplanPinsLayer" aria-label="总平面 10 个交互节点">
               ${pinsHtml}
             </div>
@@ -491,6 +541,8 @@
           <!-- Active Node Quick Preview Bar -->
           <div id="activeNodePreview" class="mp-preview-bar"></div>
         </section>
+
+        <!-- Additive viewpoint media, linked to the existing calibrated masterplan. -->
 
         <!-- Filter Bar & 10-Node Grid -->
         <section>
@@ -533,7 +585,7 @@
         <span class="tag-pill ${isCore ? "is-terracotta" : "is-slate"} font-mono-num">${isCore ? "★" : "○"} ${esc(node.folio)} ${esc(node.name)}</span>
         <div style="min-width:0;">
           <div style="font-size:13.5px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(node.subtitle)}</div>
-          <div class="font-mono-num" style="font-size:11.5px;color:var(--ink-muted);">${esc(node.elevation)} · 坐标 (${node.planPct.x}%, ${node.planPct.y}%)</div>
+          <div class="font-mono-num" style="font-size:11.5px;color:var(--ink-muted);">${esc(node.elevation)} · 原配准坐标 (${node.planPct.x}%, ${node.planPct.y}%)</div>
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
@@ -541,9 +593,11 @@
         <button type="button" class="btn-ghost pressable" data-open-node-gallery="${esc(node.id)}" data-gallery-idx="0">大图</button>
       </div>
     `;
+    document.dispatchEvent(new CustomEvent("xiangshan:nodechange", { detail: { id: node.id } }));
   }
 
-  function setActiveNode(nodeId, openDetail) {
+  function setActiveNode(nodeId, openDetail, options) {
+    const opts = options || {};
     state.activeNodeId = String(nodeId);
     qsa(".mp-pin").forEach((pin) => {
       pin.classList.toggle("is-active", pin.dataset.pinId === state.activeNodeId);
@@ -552,6 +606,7 @@
       card.classList.toggle("is-highlighted", card.dataset.nodeCard === state.activeNodeId);
     });
     updateActiveNodePreview();
+    if (state.view === "nodes" && !opts.skipHash) pushRoute("nodes");
     if (openDetail) {
       openNodeModal(state.activeNodeId);
     }
@@ -575,6 +630,7 @@
     });
     const hint = qs("#nodeCountHint");
     if (hint) hint.textContent = `共显示 ${visibleCount} / ${DATA.nodes.length} 处节点`;
+    if (state.view === "nodes") window.XiangshanImages.activateScope(qs("#pane-nodes"));
   }
 
   // ==================== 4. RENDER ECOLOGY, GRADING & DIAGRAMS ====================
@@ -633,7 +689,7 @@
         return `
         <article class="diagram-card ${isWide ? "is-wide" : ""}">
           <div class="diagram-media" role="button" tabindex="0" data-lb-group="diagrams" data-lb-index="${idx}" aria-label="暗房放大 ${esc(d.title)}">
-            <img src="${esc(d.src)}" alt="${esc(d.title)}" loading="lazy" decoding="async">
+            <img ${window.XiangshanImages.attrs(d.src, false)} alt="${esc(d.title)}">
           </div>
           <div class="diagram-body">
             <div class="tag-row">
@@ -651,7 +707,7 @@
         (sv, idx) => `
       <button type="button" class="survey-card pressable" data-lb-group="surveys" data-lb-index="${idx}" style="text-align:left;">
         <div class="survey-card-media">
-          <img src="${esc(sv.src)}" alt="${esc(sv.title)}" loading="lazy" decoding="async">
+          <img ${window.XiangshanImages.attrs(sv.src, false)} alt="${esc(sv.title)}">
         </div>
         <div class="survey-card-cap">
           <div class="font-mono-num" style="font-size:10.5px;color:var(--ink-muted);margin-bottom:2px;">${esc(sv.code)}</div>
@@ -741,10 +797,10 @@
         const isReady = slot.status === "ready";
         const mediaBlock = isReady
           ? `<div class="board-plate is-portrait" role="button" tabindex="0" data-lb-single="${esc(slot.src)}" data-lb-title="${esc(slot.title)}" data-lb-caption="${esc(slot.dimensions)} · ${esc(slot.enTitle)}" aria-label="暗房查看高清 A1 展板">
-              <img src="${esc(slot.src)}" alt="${esc(slot.title)}" loading="lazy" decoding="async">
+              <img ${window.XiangshanImages.attrs(slot.src, false)} alt="${esc(slot.title)}">
             </div>`
           : `<div class="board-placeholder is-portrait" style="overflow:hidden;">
-              <img src="${esc(slot.previewSrc)}" alt="" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.14;filter:grayscale(60%);pointer-events:none;">
+              <img data-xs-decorative-preview="" alt="" aria-hidden="true" style="display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.14;filter:grayscale(60%);pointer-events:none;">
               <div style="position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:10px;max-width:340px;">
                 <span class="board-badge font-mono-num">${esc(slot.folio)} · 热插拔展位</span>
                 <div style="font-size:15px;font-weight:600;color:var(--ink);">A1 成图排版待接入</div>
@@ -778,7 +834,7 @@
         (pl, idx) => `
       <button type="button" class="process-item pressable" data-lb-group="plates" data-lb-index="${idx}" style="text-align:left;">
         <div class="process-item-media">
-          <img src="${esc(pl.src)}" alt="${esc(pl.title)}" loading="lazy" decoding="async">
+          <img ${window.XiangshanImages.attrs(pl.src, false)} alt="${esc(pl.title)}">
         </div>
         <div class="process-item-cap">
           <div class="font-mono-num" style="font-size:10.5px;color:var(--ink-muted);">${esc(pl.code)}</div>
@@ -870,20 +926,13 @@
     });
 
     syncAllSliders(Boolean(options.instant));
-
-    if (!options.skipHash) {
-      const targetHash = "#" + nextView;
-      if (window.location.hash !== targetHash) {
-        try {
-          history.replaceState(null, "", targetHash);
-        } catch (_) {
-          window.location.hash = targetHash;
-        }
-      }
-    }
+    if (nextView === "nodes") ensureMapLoaded();
+    window.XiangshanImages.activateScope(qs("#pane-" + nextView));
+    document.dispatchEvent(new CustomEvent("xiangshan:viewchange", { detail: { view: nextView } }));
+    if (!options.skipHash) pushRoute(nextView);
 
     if (!options.keepScroll && window.scrollY > 120) {
-      window.scrollTo({ top: 0, behavior: options.instant ? "auto" : "smooth" });
+      window.scrollTo({ top: 0, behavior: options.instant || document.documentElement.dataset.motion === "reduce" || window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     }
   }
 
@@ -947,7 +996,7 @@
               .map(
                 (ex, i) => `
               <button type="button" class="anchor-thumb pressable" data-open-node-gallery="${esc(node.id)}" data-gallery-idx="${i + 1}" aria-label="${esc(ex.caption)}">
-                <img src="${esc(ex.src)}" alt="${esc(ex.caption)}" loading="lazy" decoding="async">
+                <img ${window.XiangshanImages.attrs(ex.src, false)} alt="${esc(ex.caption)}">
                 <span class="anchor-thumb-label">${esc(ex.caption.slice(0, 10))}</span>
               </button>`
               )
@@ -957,7 +1006,7 @@
 
     body.innerHTML = `
       <div class="node-detail-hero" role="button" tabindex="0" data-open-node-gallery="${esc(node.id)}" data-gallery-idx="0" aria-label="暗房查看 ${esc(node.name)} 大图">
-        <img src="${esc(node.image)}" alt="${esc(node.folio)} ${esc(node.name)}">
+        <img ${window.XiangshanImages.attrs(node.image, true)} alt="${esc(node.folio)} ${esc(node.name)}">
       </div>
       ${extraThumbs}
       <div class="tag-row" style="margin-bottom:10px;">
@@ -996,6 +1045,7 @@
     `;
 
     openModalEl(modal);
+    window.XiangshanImages.activateScope(body);
   }
 
   // ==================== DARKROOM LIGHTBOX ====================
@@ -1063,8 +1113,8 @@
     state.lightboxZoomed = false;
     if (img) {
       img.classList.remove("is-zoomed");
-      img.src = item.src;
       img.alt = item.title || "";
+      window.XiangshanImages.load(img, item.src);
     }
     if (title) title.textContent = item.title || "";
     if (cap) cap.textContent = item.caption || "";
@@ -1397,7 +1447,7 @@
         if (!img) return;
         state.masterplanMode = state.masterplanMode === "base" ? "legend" : "base";
         const isLegend = state.masterplanMode === "legend";
-        img.src = isLegend ? DATA.meta.masterplanLegend : DATA.meta.masterplanBase;
+        ensureMapLoaded();
         toggleMpBtn.textContent = isLegend ? "切回纯净校准底图" : "切换图例标注版";
         showToast(isLegend ? "已切换为图例标注版总平" : "已切换为纯净校准底图");
       });
@@ -1438,7 +1488,7 @@
       const jumpStageBtn = target.closest("[data-jump-stage]");
       if (jumpStageBtn) {
         const nid = jumpStageBtn.dataset.jumpStage;
-        switchView("nodes");
+        switchView("nodes", { skipHash: true });
         setActiveNode(nid, false);
         showToast(`已定位至 ${getNodeById(nid).folio} ${getNodeById(nid).name}`);
         return;
@@ -1447,7 +1497,7 @@
       const locateBtn = target.closest("[data-locate-node]");
       if (locateBtn) {
         const nid = locateBtn.dataset.locateNode;
-        switchView("nodes");
+        switchView("nodes", { skipHash: true });
         setActiveNode(nid, false);
         showToast(`已在总平面标亮 ${getNodeById(nid).folio} ${getNodeById(nid).name}`);
         return;
@@ -1563,12 +1613,17 @@
     });
 
     // Hash routing & slider resize sync
-    window.addEventListener("hashchange", () => {
-      const h = (window.location.hash || "").replace(/^#/, "");
-      if (VIEWS.includes(h) && h !== state.view) {
-        switchView(h, { skipHash: true });
-      }
-    });
+    function restoreRoute(routeState) {
+      const dest = parseRouteHash();
+      const changed = dest.view !== state.view || (dest.node && dest.node !== state.activeNodeId);
+      if (!changed) return;
+      ["#lightboxModal", "#nodeModal", "#searchModal", "#shareModal"].forEach(sel => closeModalEl(qs(sel)));
+      switchView(dest.view, { skipHash: true, keepScroll: true, instant: true });
+      if (dest.node) setActiveNode(dest.node, false, { skipHash: true });
+      requestAnimationFrame(() => window.scrollTo({ top: routeState && Number.isFinite(routeState.xiangshanScrollY) ? routeState.xiangshanScrollY : 0, behavior: "auto" }));
+    }
+    window.addEventListener("popstate", e => restoreRoute(e.state));
+    window.addEventListener("hashchange", () => restoreRoute(history.state));
 
     window.addEventListener("resize", () => {
       requestAnimationFrame(() => syncAllSliders(true));
@@ -1587,9 +1642,9 @@
     initShareModal();
     bindEvents();
 
-    const hashView = (window.location.hash || "").replace(/^#/, "");
-    const initialView = VIEWS.includes(hashView) ? hashView : "overview";
-    switchView(initialView, { instant: true, skipHash: !VIEWS.includes(hashView), keepScroll: true });
+    const initialRoute = parseRouteHash();
+    if (initialRoute.node) setActiveNode(initialRoute.node, false, { skipHash: true });
+    switchView(initialRoute.view, { instant: true, skipHash: true, keepScroll: true });
 
     requestAnimationFrame(() => syncAllSliders(true));
     if (document.fonts && document.fonts.ready) {

@@ -1,0 +1,3 @@
+/* Preserve existing layout; show meaningful image failure without blocking maps or buttons. */
+img[data-xs-image-state="error"] { color:var(--ink-secondary);background:var(--surface-muted); }
+.xs-image-error-note { display:block; padding:9px 12px; font-size:12px;line-height:1.5; color:var(--ink-secondary);background:var(--surface-muted);border:1px solid var(--hairline);border-radius:10px;overflow-wrap:anywhere; }

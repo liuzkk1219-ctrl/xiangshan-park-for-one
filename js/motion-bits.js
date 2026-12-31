@@ -8,7 +8,8 @@
  */
 (function () {
   const reducedMotion = () =>
-    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.documentElement.dataset.motion === "reduce" ||
+    (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const hasFinePointer = () =>
     window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
@@ -55,7 +56,7 @@
   function runDecrypt(el, targetText) {
     const finalStr = targetText != null ? String(targetText) : (el.dataset.decryptText || el.textContent || "");
     el.dataset.decryptText = finalStr;
-    if (reducedMotion() || !finalStr) {
+    if (reducedMotion() || !finalStr || !el.hasAttribute("data-decrypt-opt-in")) {
       el.textContent = finalStr;
       return;
     }
@@ -68,6 +69,7 @@
     let lastTime = 0;
 
     function step(now) {
+      if (reducedMotion()) { el._mbDecryptRaf = null; el.textContent = finalStr; return; }
       if (now - lastTime >= 32) {
         lastTime = now;
         tick++;
@@ -119,6 +121,7 @@
         rect = el.getBoundingClientRect();
       });
       el.addEventListener("pointermove", (e) => {
+        if (reducedMotion() || !el.hasAttribute("data-magnet")) { el.classList.remove("mb-magnet-active"); el.style.transform = ""; return; }
         if (!rect) rect = el.getBoundingClientRect();
         if (!rect.width || !rect.height) return;
         mx = Math.max(-maxShift, Math.min(maxShift, (e.clientX - (rect.left + rect.width / 2)) * strength));
@@ -143,7 +146,7 @@
   // ==================== 4. CLICK SPARK (O(1) Zero-Reflow Architectural Ticks) ====================
   let sparkInited = false;
   function initClickSpark() {
-    if (sparkInited || reducedMotion()) return;
+    if (sparkInited || reducedMotion() || !hasFinePointer()) return;
     sparkInited = true;
 
     const canvas = document.createElement("canvas");
@@ -213,6 +216,7 @@
     }
 
     document.addEventListener("pointerdown", (e) => {
+      if (reducedMotion()) return;
       if (e.button && e.button !== 0) return;
       sparks.push({
         x: e.clientX,
