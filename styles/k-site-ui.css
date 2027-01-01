@@ -1267,3 +1267,38 @@ html[data-motion="reduce"] .lightbox-nav-btn:is(:active, .is-pressed) {
     transform: none !important;
   }
 }
+
+/* K3 tablet navigation parity with 林间驿: retain the exact phone dock, extend only 768–1080px. */
+@media (min-width: 768px) and (max-width: 1080px) {
+  #desktopSegWrap { display:none !important; }
+  .glass-header { padding-top:env(safe-area-inset-top,0px); }
+  .site-header-inner { display:flex; justify-content:space-between; align-items:center; height:52px; }
+  html { scroll-padding-top:calc(65px + env(safe-area-inset-top,0px)); scroll-padding-bottom:calc(110px + env(safe-area-inset-bottom,0px)); }
+  #mobileDock {
+    display:block !important; position:fixed; inset:auto 0 0; transform:none; width:100%; max-width:none; margin:0;
+    padding:4px max(8px,env(safe-area-inset-right,0px)) calc(7px + var(--k-safe-bottom,env(safe-area-inset-bottom,0px))) max(8px,env(safe-area-inset-left,0px));
+    border:0; border-top:1px solid var(--hairline); border-radius:0; background:var(--dock-bg);
+    backdrop-filter:saturate(150%) blur(20px); -webkit-backdrop-filter:saturate(150%) blur(20px);
+    box-shadow:0 -7px 23px rgba(0,0,0,.055); z-index:45;
+  }
+  #mobileSegWrap { max-width:560px; display:grid !important; grid-template-columns:repeat(5,minmax(0,1fr)); align-items:end; width:100%; margin-inline:auto; padding:0; gap:0; background:none; border:0; border-radius:0; box-shadow:none; overflow:visible; }
+  #mobileSegSlider { display:none !important; }
+  #mobileDock .seg-btn { display:flex; flex-direction:column; justify-content:center; align-items:center; gap:4px; min-width:var(--ui-target,44px); min-height:60px; padding:6px 0 4px; border-radius:12px; border:0; background:none; color:var(--ink-secondary); box-shadow:none; font-size:11px; font-weight:500; line-height:1.2; touch-action:manipulation; }
+  #mobileDock .seg-btn.active,#mobileDock .seg-btn.active:hover { color:var(--ink); background:none; box-shadow:none; font-weight:650; }
+  #mobileDock .seg-btn:focus-visible { outline:2px solid var(--ink); outline-offset:-2px; }
+  #mobileDock .dock-icon { width:26px; height:26px; display:grid; place-items:center; transition:transform .30s var(--ease-spring),color .22s ease,box-shadow .25s ease; }
+  #mobileDock .dock-icon svg { width:25px; height:25px; }
+  #mobileDock .dock-label { white-space:nowrap; }
+  #mobileDock .seg-btn.is-map { position:relative; min-height:60px; gap:2px; padding-top:0; }
+  #mobileDock .seg-btn.is-map .dock-icon { width:56px; height:56px; margin-top:-17px; border:5px solid var(--surface); border-radius:50%; background:var(--accent-bg); color:var(--accent-fg); box-shadow:0 6px 18px rgba(0,0,0,.24); }
+  #mobileDock .seg-btn.is-map.active .dock-icon { box-shadow:0 0 0 2px var(--ink),0 8px 22px rgba(0,0,0,.28); }
+  #mobileDock .seg-btn.is-map .dock-label { font-size:10px; }
+  #mobileDock .seg-btn:active .dock-icon,#mobileDock .seg-btn.is-map:active .dock-icon { transform:translateY(1px) scale(.94); transition-duration:var(--ui-press-time); }
+  #mobileDock .seg-btn:active .dock-label { opacity:.64; }
+  .site-footer-inner { padding-bottom:calc(112px + env(safe-area-inset-bottom,0px)); }
+  .toast-pill { bottom:calc(100px + env(safe-area-inset-bottom,0px)); }
+  body.is-modal-open #mobileDock,body.explore-open #mobileDock { visibility:hidden; pointer-events:none; }
+}
+@media (min-width:768px) and (max-width:1080px) and (prefers-reduced-motion:reduce) {
+  #mobileDock .seg-btn .dock-icon { transition:none !important; transform:none !important; }
+}
