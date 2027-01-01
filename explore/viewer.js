@@ -32,9 +32,18 @@ export async function openViewer({signal,onStatus,initialPoint=null}){
   const canvas=document.createElement('canvas');const context=canvas.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'low-power'});if(!context)throw new Error('WebGL2 unavailable');
   renderer=new THREE.WebGLRenderer({canvas,context,antialias:true,alpha:false,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.setClearColor(0xd5e0e1);renderer.toneMapping=THREE.ACESFilmicToneMapping;
   scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(46,1,.1,5000);
-  const metaRes=await fetch('./explore/manifest.json?v=r239backface',{signal});if(!metaRes.ok)throw new Error('manifest unavailable');const meta=await metaRes.json();
-  const response=await fetch('./explore/model.glb?v=r239backface',{signal});if(!response.ok)throw new Error('model unavailable');const len=Number(response.headers.get('Content-Length')||0);if(len>maxBytes)throw new Error('model too large');
-  const array=await response.arrayBuffer();if(array.byteLength>maxBytes)throw new Error('model too large');signal.throwIfAborted();onStatus('正在解析轻量模型…');
+  // Both static assets are independent; start their requests together.
+  const loadController=new AbortController(),abortLoad=()=>loadController.abort();
+  signal.addEventListener('abort',abortLoad,{once:true});
+  let meta,array;
+  try{
+   signal.throwIfAborted();
+   [meta,array]=await Promise.all([
+    fetch('./explore/manifest.json?v=r239backface',{signal:loadController.signal}).then(async res=>{if(!res.ok)throw new Error('manifest unavailable');return res.json()}),
+    fetch('./explore/model.glb?v=r239backface',{signal:loadController.signal}).then(async res=>{if(!res.ok)throw new Error('model unavailable');const len=Number(res.headers.get('Content-Length')||0);if(len>maxBytes)throw new Error('model too large');const bytes=await res.arrayBuffer();if(bytes.byteLength>maxBytes)throw new Error('model too large');return bytes})
+   ]);
+  }catch(e){loadController.abort();throw e}finally{signal.removeEventListener('abort',abortLoad)}
+  signal.throwIfAborted();onStatus('正在解析轻量模型…');
   const gltf=await new GLTFLoader().parseAsync(array,'./explore/');
   if(signal.aborted||disposed){releaseRoot(gltf.scene);throw new Error('cancelled')}root=gltf.scene;
   scene.add(root);const b=bounds=new THREE.Box3().setFromObject(root);if(b.isEmpty()||![...b.min,...b.max].every(Number.isFinite))throw new Error('empty model');
