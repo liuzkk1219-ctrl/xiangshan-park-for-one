@@ -131,3 +131,41 @@ html[data-motion="reduce"] #mobileDock .seg-btn .dock-icon{transition:none!impor
 html[data-motion="reduce"] .lightbox-nav-btn:is(:active,.is-pressed){transform:translateY(-50%)!important}
 @media(max-width:767px) and (prefers-reduced-motion:reduce){.lightbox-nav-btn:is(:active,.is-pressed){transform:none!important}}
 @media(max-width:767px){html[data-motion="reduce"] .lightbox-nav-btn:is(:active,.is-pressed){transform:none!important}}
+
+/* R243 — restore the original K floating segmented capsule. Five direct project tabs. */
+@media(max-width:767px){
+  #mobileDock{
+    inset:auto auto max(20px,calc(8px + env(safe-area-inset-bottom,0px))) 50%;
+    transform:translateX(-50%); width:min(310px,calc(100vw - max(12px,env(safe-area-inset-left,0px)) - max(12px,env(safe-area-inset-right,0px))));
+    max-width:none;margin:0;padding:3px;border:1px solid var(--hairline);border-radius:9999px;
+    background:rgba(255,255,255,.88);backdrop-filter:saturate(160%) blur(16px);
+    -webkit-backdrop-filter:saturate(160%) blur(16px);box-shadow:var(--shadow-dock);
+  }
+  html[data-theme="dark"] #mobileDock{background:rgba(22,22,25,.88)}
+  #mobileSegWrap{display:flex!important;align-items:center;position:relative;width:100%;max-width:none;
+    margin:0;padding:0;gap:2px;border:0;border-radius:9999px;background:none;box-shadow:none}
+  #mobileSegSlider{display:block!important;top:0;bottom:0;left:0;border-radius:9999px;
+    background:var(--accent-bg);box-shadow:0 2px 8px #0002}
+  #mobileDock .seg-btn,#mobileDock .seg-btn.is-map{
+    flex:1 1 0;display:flex;flex-direction:row;align-items:center;justify-content:center;
+    min-width:44px;min-height:44px;padding:6px 6px;gap:0;border-radius:9999px;
+    font-size:13px;line-height:1.2;font-weight:500;color:var(--ink-muted);
+    background:none;border:0;box-shadow:none;touch-action:manipulation;
+    transition:color .24s ease,transform var(--ui-press-time,160ms) var(--ui-ease,ease);
+  }
+  #mobileDock .seg-btn.active,#mobileDock .seg-btn.active:hover{font-weight:600;color:var(--accent-fg)}
+  #mobileSegWrap:not(.has-slider) .seg-btn.active{background:var(--accent-bg);box-shadow:0 2px 8px #0002}
+  #mobileDock .dock-icon,#mobileDock .seg-btn.is-map .dock-icon{display:none!important}
+  #mobileDock .dock-label,#mobileDock .seg-btn.is-map .dock-label{font-size:inherit;white-space:nowrap}
+  #mobileDock .seg-btn:active{transform:scale(.97)}
+  #mobileDock .seg-btn:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
+  html{scroll-padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+  .site-footer-inner{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+  .toast-pill{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+}
+@media(max-width:767px) and (prefers-reduced-motion:reduce){
+  #mobileDock .seg-btn,#mobileSegSlider{transition:none!important}
+  #mobileDock .seg-btn:active{transform:none}
+}
+html[data-motion="reduce"] #mobileDock .seg-btn,html[data-motion="reduce"] #mobileSegSlider{transition:none!important}
+html[data-motion="reduce"] #mobileDock .seg-btn:active{transform:none}
