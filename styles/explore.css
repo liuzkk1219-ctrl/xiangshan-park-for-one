@@ -18,3 +18,11 @@ html[data-motion="reduce"] .explore-dialog button{transform:none!important}
 html[data-motion="reduce"] .explore-dialog .explore-pin{transform:translate(-50%,-50%)!important}
 #openExploreBtn{min-height:44px}
 .explore-actions button[aria-pressed="true"]{background:var(--accent-bg);color:var(--accent-fg)}
+
+/* R240: make the current waypoint and no-motion full-park return immediately legible. */
+.explore-controls #explorePointLabel{margin:0 0 10px;gap:10px;font-size:13px;color:var(--ink-secondary,#555)}
+.explore-controls #explorePoint{min-width:150px;color:var(--ink,#151515)}
+.explore-pin[aria-pressed="true"]{background:#fff;color:#151515;border:2px solid #151515;outline:2px solid #fff;outline-offset:1px;z-index:4;box-shadow:0 2px 9px #0005}
+.explore-pin:focus-visible{outline:3px solid #fff;outline-offset:2px;z-index:5}
+.explore-actions button[data-explore-action="reset"]{padding:0 13px;white-space:nowrap}
+@media(max-width:600px){.explore-controls #explorePointLabel{justify-content:space-between}.explore-controls #explorePoint{max-width:70%;min-width:0;flex:1}.explore-actions{gap:5px}.explore-actions button{min-height:44px}.explore-controls>p{margin:9px 0 0}}

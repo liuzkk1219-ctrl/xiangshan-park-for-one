@@ -6,12 +6,27 @@ const maxBytes=6*1024*1024;
 export async function openViewer({signal,onStatus,initialPoint=null}){
  let renderer,root,scene,camera,controls,observer,sun,disposed=false;
  const host=$('exploreCanvas'),buttons=$('exploreControls'),picker=$('explorePoint'),pointLabel=$('explorePointLabel');
- let center=new THREE.Vector3(),span=1,homePosition=new THREE.Vector3(),points=[],markers=[];
+ let center=new THREE.Vector3(),span=1,bounds,homeFitActive=false,points=[],markers=[];
+ const homeDirection=new THREE.Vector3(.72,1.05,.95).normalize();
  function draw(){if(!renderer||disposed)return;renderer.render(scene,camera);for(const marker of markers){const v=new THREE.Vector3(...marker.data.position).project(camera),visible=v.z>=-1&&v.z<=1&&Math.abs(v.x)<.94&&Math.abs(v.y)<.94;marker.el.hidden=!visible;marker.el.style.left=((v.x+1)*50)+'%';marker.el.style.top=((1-v.y)*50)+'%'}}
  function releaseRoot(obj){if(!obj)return;const gs=new Set(),ms=new Set(),ts=new Set();obj.traverse(o=>{if(o.geometry)gs.add(o.geometry);for(const m of [].concat(o.material||[])){ms.add(m);for(const v of Object.values(m))if(v?.isTexture)ts.add(v)}});gs.forEach(g=>g.dispose());ts.forEach(t=>t.dispose());ms.forEach(m=>m.dispose())}
  function dispose(){if(disposed)return;disposed=true;observer?.disconnect();controls?.dispose();releaseRoot(root);root=null;if(renderer){sun?.shadow?.map?.dispose();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove()}markers.forEach(m=>m.el.remove());markers=[];host.hidden=true;buttons.hidden=true;pointLabel.hidden=true;picker.replaceChildren(new Option('全园鸟瞰',''));signal.removeEventListener('abort',dispose)}
- function reset(){controls.target.copy(center);const fit=Math.max(1,1/(camera.aspect||1));camera.position.copy(center).add(homePosition.clone().sub(center).multiplyScalar(fit));controls.update();picker.value='';draw()}
- function act(action){if(disposed||!controls)return;if(action==='shadows'){const active=!renderer.shadowMap.enabled;renderer.shadowMap.enabled=active;sun.castShadow=active;buttons.querySelector('[data-explore-action=shadows]').setAttribute('aria-pressed',String(active));root.traverse(o=>{if(o.isMesh)for(const m of [].concat(o.material||[]))m.needsUpdate=true});renderer.shadowMap.needsUpdate=true;draw();return}if(action==='reset'){reset();return}const v=camera.position.clone().sub(controls.target);const s=new THREE.Spherical().setFromVector3(v);if(action==='left')s.theta-=Math.PI/12;if(action==='right')s.theta+=Math.PI/12;if(action==='up')s.phi=Math.max(.1,s.phi-.13);if(action==='down')s.phi=Math.min(1.45,s.phi+.13);if(action==='in')s.radius*=.82;if(action==='out')s.radius/= .82;s.radius=THREE.MathUtils.clamp(s.radius,controls.minDistance,controls.maxDistance);camera.position.copy(controls.target).add(new THREE.Vector3().setFromSpherical(s));controls.update();draw()}
+ // Fit all eight real geometry bounds corners within the viewport, including the near shoreline.
+ function applyHome(){
+  const halfY=Math.tan(THREE.MathUtils.degToRad(camera.fov*.5)),halfX=halfY*Math.max(camera.aspect||1,.001),margin=.86;
+  const right=new THREE.Vector3().crossVectors(camera.up,homeDirection).normalize(),up=new THREE.Vector3().crossVectors(homeDirection,right).normalize();
+  let distance=controls.minDistance;
+  for(const x of [bounds.min.x,bounds.max.x])for(const y of [bounds.min.y,bounds.max.y])for(const z of [bounds.min.z,bounds.max.z]){
+   const p=new THREE.Vector3(x,y,z).sub(center),depth=p.dot(homeDirection);
+   distance=Math.max(distance,depth+Math.max(Math.abs(p.dot(right))/(halfX*margin),Math.abs(p.dot(up))/(halfY*margin)));
+  }
+  controls.maxDistance=Math.max(span*3.2,distance*1.25);
+  const far=Math.max(span*8,controls.maxDistance*2);if(camera.far!==far){camera.far=far;camera.updateProjectionMatrix()}
+  controls.target.copy(center);camera.position.copy(center).addScaledVector(homeDirection,distance);controls.update();draw();
+ }
+ function syncPoint(){for(const m of markers){m.el.setAttribute('aria-pressed',String(String(m.data.id)===picker.value))}}
+ function reset(){homeFitActive=true;picker.value='';syncPoint();applyHome()}
+ function act(action){if(disposed||!controls)return;if(action==='shadows'){const active=!renderer.shadowMap.enabled;renderer.shadowMap.enabled=active;sun.castShadow=active;buttons.querySelector('[data-explore-action=shadows]').setAttribute('aria-pressed',String(active));root.traverse(o=>{if(o.isMesh)for(const m of [].concat(o.material||[]))m.needsUpdate=true});renderer.shadowMap.needsUpdate=true;draw();return}if(action==='reset'){reset();return}homeFitActive=false;const v=camera.position.clone().sub(controls.target);const s=new THREE.Spherical().setFromVector3(v);if(action==='left')s.theta-=Math.PI/12;if(action==='right')s.theta+=Math.PI/12;if(action==='up')s.phi=Math.max(.1,s.phi-.13);if(action==='down')s.phi=Math.min(1.45,s.phi+.13);if(action==='in')s.radius*=.82;if(action==='out')s.radius/= .82;s.radius=THREE.MathUtils.clamp(s.radius,controls.minDistance,controls.maxDistance);camera.position.copy(controls.target).add(new THREE.Vector3().setFromSpherical(s));controls.update();draw()}
  try{
   signal.throwIfAborted();signal.addEventListener('abort',dispose,{once:true});
   const canvas=document.createElement('canvas');const context=canvas.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'low-power'});if(!context)throw new Error('WebGL2 unavailable');
@@ -22,20 +37,20 @@ export async function openViewer({signal,onStatus,initialPoint=null}){
   const array=await response.arrayBuffer();if(array.byteLength>maxBytes)throw new Error('model too large');signal.throwIfAborted();onStatus('正在解析轻量模型…');
   const gltf=await new GLTFLoader().parseAsync(array,'./explore/');
   if(signal.aborted||disposed){releaseRoot(gltf.scene);throw new Error('cancelled')}root=gltf.scene;
-  scene.add(root);const b=new THREE.Box3().setFromObject(root);if(b.isEmpty()||![...b.min,...b.max].every(Number.isFinite))throw new Error('empty model');
+  scene.add(root);const b=bounds=new THREE.Box3().setFromObject(root);if(b.isEmpty()||![...b.min,...b.max].every(Number.isFinite))throw new Error('empty model');
   b.getCenter(center);const dims=b.getSize(new THREE.Vector3());span=Math.max(dims.x,dims.y,dims.z);if(span<=0)throw new Error('invalid bounds');
   camera.near=Math.max(.25,span/450);camera.far=span*8;camera.updateProjectionMatrix();scene.add(new THREE.HemisphereLight(0xe6f5ff,0x81917c,2.1));sun=new THREE.DirectionalLight(0xfff1db,1.65);sun.position.copy(center).add(new THREE.Vector3(span*.5,span,span*.3));sun.target.position.copy(center);scene.add(sun,sun.target);
   // Optional only: bounded 1024px directional shadow for spatial reading; default remains low-power.
   renderer.shadowMap.enabled=false;renderer.shadowMap.type=THREE.PCFSoftShadowMap;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-span*.85;sun.shadow.camera.right=span*.85;sun.shadow.camera.top=span*.85;sun.shadow.camera.bottom=-span*.85;sun.shadow.camera.near=span*.015;sun.shadow.camera.far=span*3.2;sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.00008;sun.shadow.normalBias=span*.00012;
   root.traverse(o=>{if(o.isMesh){o.castShadow=[].concat(o.material||[]).some(m=>/^(architecture|concrete|wood|trunk|reed|crown_atlas_\d+)$/.test(m.name));o.receiveShadow=true}});
   buttons.querySelector('[data-explore-action=shadows]').setAttribute('aria-pressed','false');
-  controls=new OrbitControls(camera,canvas);controls.enableDamping=false;controls.minDistance=span*.045;controls.maxDistance=span*7;controls.touches.ONE=THREE.TOUCH.ROTATE;controls.touches.TWO=THREE.TOUCH.DOLLY_PAN;controls.maxPolarAngle=1.48;controls.addEventListener('change',draw);
-  homePosition.copy(center).add(new THREE.Vector3(span*.72,span*1.05,span*.95));canvas.tabIndex=0;canvas.setAttribute('aria-label','可交互轻量空间模型');
+  controls=new OrbitControls(camera,canvas);controls.enableDamping=false;controls.minDistance=span*.045;controls.maxDistance=span*3.2;controls.cursor.copy(center);controls.maxTargetRadius=span*.75;controls.addEventListener('start',()=>{homeFitActive=false});controls.touches.ONE=THREE.TOUCH.ROTATE;controls.touches.TWO=THREE.TOUCH.DOLLY_PAN;controls.maxPolarAngle=1.48;controls.addEventListener('change',draw);
+  canvas.tabIndex=0;canvas.setAttribute('aria-label','可交互轻量空间模型');
   host.append(canvas);host.hidden=false;buttons.hidden=false;
-  const resize=()=>{if(disposed||!host.clientWidth||!host.clientHeight)return;renderer.setSize(host.clientWidth,host.clientHeight,false);camera.aspect=host.clientWidth/host.clientHeight;camera.updateProjectionMatrix();draw()};observer=new ResizeObserver(resize);observer.observe(host);
+  const resize=()=>{if(disposed||!host.clientWidth||!host.clientHeight)return;renderer.setSize(host.clientWidth,host.clientHeight,false);camera.aspect=host.clientWidth/host.clientHeight;camera.updateProjectionMatrix();if(homeFitActive)applyHome();else draw()};observer=new ResizeObserver(resize);observer.observe(host);
   points=Array.isArray(meta.points)?meta.points.filter(p=>p?.position?.length===3&&p.position.every(Number.isFinite)&&b.containsPoint(new THREE.Vector3(...p.position))).slice(0,10):[];
-  for(const p of points){picker.add(new Option(String(p.label||p.id).slice(0,60),String(p.id)));const el=document.createElement('button');el.type='button';el.className='explore-pin';el.textContent=String(points.indexOf(p)+1);el.setAttribute('aria-label','定位 '+String(p.label||p.id));el.onclick=()=>{picker.value=String(p.id);picker.onchange()};host.append(el);markers.push({el,data:p})}
-  pointLabel.hidden=points.length<1;picker.onchange=()=>{const p=points.find(p=>String(p.id)===picker.value);if(!p){reset();return}controls.target.set(...p.position);camera.position.copy(controls.target).add(new THREE.Vector3(span*.17,span*.22,span*.17));controls.update();draw()};
+  for(const [i,p] of points.entries()){const label=String(p.label||p.id).slice(0,60),n=String(i+1);picker.add(new Option(n+' · '+label,String(p.id)));const el=document.createElement('button');el.type='button';el.className='explore-pin';el.textContent=n;el.title=label;el.setAttribute('aria-label','定位 '+n+' '+label);el.setAttribute('aria-pressed','false');el.onclick=()=>{picker.value=String(p.id);picker.onchange()};host.append(el);markers.push({el,data:p})}
+  pointLabel.hidden=points.length<1;picker.onchange=()=>{const p=points.find(p=>String(p.id)===picker.value);if(!p){reset();return}homeFitActive=false;syncPoint();controls.target.set(...p.position);camera.position.copy(controls.target).add(new THREE.Vector3(span*.17,span*.22,span*.17));controls.update();draw()};
   buttons.querySelectorAll('[data-explore-action]').forEach(b=>b.onclick=()=>act(b.dataset.exploreAction));
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(disposed)return;dispose();$('exploreFallback').hidden=false;onStatus('图形上下文中断 · 返回原总平地图')},{once:true});
   resize();reset();if(initialPoint&&points.some(p=>String(p.id)===initialPoint)){picker.value=initialPoint;picker.onchange();}onStatus((meta.scope||'轻量设计模型')+' · '+(array.byteLength/1000000).toFixed(2)+' MB · 可探索视角');
