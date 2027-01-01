@@ -28,7 +28,7 @@
   <link rel="stylesheet" href="./styles/site-polish.css?v=20270101-k3">
   <link rel="stylesheet" href="./styles/portfolio-language.css?v=r237reed">
   <link rel="stylesheet" href="./styles/image-queue.css?v=r208">
-  <link rel="stylesheet" href="./styles/explore.css?v=r240fit">
+  <link rel="stylesheet" href="./styles/explore.css?v=r249ten">
   <link rel="stylesheet" href="/styles/k-system.css?v=20270101-k4">
   <link rel="stylesheet" href="./styles/k-site-ui.css?v=20270101-k7">
   <script type="importmap">{"imports":{"three":"./explore/vendor/three/build/three.module.min.js","three/addons/":"./explore/vendor/three/examples/jsm/"}}</script>
@@ -272,11 +272,11 @@
     <div id="exploreCanvas" class="explore-canvas" hidden></div>
     <div id="exploreFallback" class="explore-fallback" hidden><p>暂时无法启动三维模型。你仍可使用原交互总平浏览十景。</p><button type="button" id="exploreReturn" class="btn-muted pressable">返回总平地图</button></div>
     <div id="exploreControls" class="explore-controls" hidden>
-      <label id="explorePointLabel" hidden>观景点<select id="explorePoint"><option value="">全园鸟瞰</option></select></label>
+      <label id="explorePointLabel" hidden>游览位置<select id="explorePoint"><option value="">全园鸟瞰</option></select></label>
       <div class="explore-actions" aria-label="模型视角操作"><button type="button" data-explore-action="left" aria-label="向左旋转"><svg class="k-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h6M3 10l4-4M3 10a8 8 0 1 1 2 8"/></svg></button><button type="button" data-explore-action="right" aria-label="向右旋转"><svg class="k-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10h-6M21 10l-4-4M21 10a8 8 0 1 0-2 8"/></svg></button><button type="button" data-explore-action="in" aria-label="放大"><svg class="k-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" data-explore-action="out" aria-label="缩小"><svg class="k-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><button type="button" data-explore-action="reset" aria-label="回到全园鸟瞰">全园</button><button type="button" data-explore-action="shadows" aria-pressed="false">光影增强</button></div>
-      <p>单指旋转 · 双指移动或缩放 · 方向键旋转，＋/−缩放。四个已定位观景点；其余用总平地图查看。轻量沙盘，非实地自由行走。</p>
+      <p id="explorePointHint">单指旋转 · 双指移动或缩放。轻量沙盘，非实地自由行走。</p>
     </div>
   </dialog>
-  <script src="./explore/entry.js?v=r247parallel" defer></script>
+  <script src="./explore/entry.js?v=r249ten" defer></script>
 </body>
 </html>

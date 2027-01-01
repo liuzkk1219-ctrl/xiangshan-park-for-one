@@ -1,5 +1,5 @@
 {
-  "scope": "公园空间轻量沙盘",
+  "scope": "公园空间十景精细轻量沙盘",
   "points": [
     {
       "id": "water_mark_look",
@@ -36,13 +36,22 @@
         4.5,
         -156
       ]
+    },
+    {
+      "id": "tingchao_low_deck",
+      "label": "听潮 · 南岸低栈道",
+      "position": [
+        323.33,
+        1.2,
+        -117.21
+      ]
     }
   ],
-  "triangles": 96848,
-  "draws": 25,
-  "bytes": 4780640,
-  "sha256": "8919fd3c767b72d25064277d1bd26d950aa097ce707af40430de2a5e0553194b",
-  "limits": "简化设计模型，树冠与芦苇为低分辨率自然形态示意，芦苇使用原有2006处模型植被根位；非实景、施工测量或可行走游戏。四个原有观察点，其余节点通过二维地图查看。",
+  "triangles": 179428,
+  "draws": 26,
+  "bytes": 5754056,
+  "sha256": "add9b76adb206059f7e589f12a1591a157b018bd3e70da8941fa27b8d3ca5c7c",
+  "limits": "按最新设计模型提取、简化的十景空间导览；原水系地形、道路、383株树位及2006处芦苇根位保留。节点为模型观察焦点，非实景、施工测量或可自由行走游戏；微小及未经核实的细节未复刻。",
   "material_credits": [
     {
       "source": "https://polyhaven.com/a/leafy_grass",
@@ -76,5 +85,112 @@
       "source": "https://tevy.dev/models/common-reed",
       "license": "CC0 derivative, low-resolution projected reed silhouette"
     }
-  ]
+  ],
+  "nodes": [
+    {
+      "id": "01",
+      "label": "映楹",
+      "position": [
+        179.5,
+        4.81,
+        -218.5
+      ],
+      "focusRadius": 25
+    },
+    {
+      "id": "02",
+      "label": "聚场",
+      "position": [
+        302,
+        4.885,
+        -253
+      ],
+      "focusRadius": 49
+    },
+    {
+      "id": "03",
+      "label": "幕坡",
+      "position": [
+        206,
+        7.2,
+        -307
+      ],
+      "focusRadius": 33
+    },
+    {
+      "id": "04",
+      "label": "疏影",
+      "position": [
+        183.95,
+        4.79,
+        -253.79
+      ],
+      "focusRadius": 26
+    },
+    {
+      "id": "05",
+      "label": "读雨",
+      "position": [
+        281.5,
+        4.8,
+        -206
+      ],
+      "focusRadius": 29,
+      "anchorId": "water_mark_look"
+    },
+    {
+      "id": "06",
+      "label": "山窗",
+      "position": [
+        331.5,
+        4.5,
+        -156
+      ],
+      "focusRadius": 24,
+      "anchorId": "mountain_open"
+    },
+    {
+      "id": "07",
+      "label": "独湾",
+      "position": [
+        405,
+        1.2,
+        -211
+      ],
+      "focusRadius": 38,
+      "anchorId": "listening_low_water"
+    },
+    {
+      "id": "08",
+      "label": "苇曦",
+      "position": [
+        391.5657,
+        4.2221,
+        -193.8299
+      ],
+      "focusRadius": 44,
+      "anchorId": "reed_high_p"
+    },
+    {
+      "id": "09",
+      "label": "四时",
+      "position": [
+        249,
+        7.75,
+        -91
+      ],
+      "focusRadius": 52
+    },
+    {
+      "id": "10",
+      "label": "听潮",
+      "position": [
+        359,
+        5.643,
+        -49
+      ],
+      "focusRadius": 41
+    }
+  ],
+  "detail_version": "R249"
 }
