@@ -316,7 +316,7 @@
       if (typeof window.MotionBits.initScrollProgress === 'function') window.MotionBits.initScrollProgress();
     }
   }
-  function syncThemeChrome(){ const meta=$('meta[name="theme-color"]');if(meta)meta.content=root.dataset.theme==='dark'?'#000000':'#f5f5f7'; }
+  function syncThemeChrome(){ const meta=$('meta[name="theme-color"]');if(meta)meta.content=root.dataset.theme==='dark'?'#0f0f11':'#f5f5f7'; }
   new MutationObserver(syncThemeChrome).observe(root,{attributes:true,attributeFilter:['data-theme']});
   syncThemeChrome();
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true}); else init();

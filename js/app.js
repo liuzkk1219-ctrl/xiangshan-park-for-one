@@ -978,7 +978,7 @@
       document.documentElement.removeAttribute("data-theme");
     }
     const metaTheme = qs('meta[name="theme-color"]');
-    if (metaTheme) metaTheme.setAttribute("content", isDark ? "#000000" : "#f5f5f7");
+    if (metaTheme) metaTheme.setAttribute("content", isDark ? "#0f0f11" : "#f5f5f7");
     const btn = qs("#themeToggleBtn");
     if (btn) {
       btn.setAttribute("aria-pressed", isDark ? "true" : "false");
@@ -1752,6 +1752,32 @@
       if (typeof window.MotionBits.initScrollProgress === "function") {
         window.MotionBits.initScrollProgress();
       }
+    }
+
+    if (window.KShell) {
+      window.KShell.init({
+        siteId: "xiangshan",
+        logoSrc: "./assets/logo-k.svg",
+        searchPlaceholder: "搜索节点、锚点或分析图…",
+        sectionGroupTitle: "一席之地 · 展厅章节",
+        getSections: () => [
+          { id: "overview", label: "项目概览", meta: "01" },
+          { id: "anchors", label: "四大核心 · 林窗苇园", meta: "02" },
+          { id: "nodes", label: "十景游览 · 交互总平", meta: "03" },
+          { id: "ecology", label: "生态水文与竖向", meta: "04" },
+          { id: "boards", label: "展板与公开图版", meta: "05" }
+        ],
+        getActiveSection: () => state.view,
+        onSelectSection: (id) => switchView(id),
+        onSearch: () => openSearchModal(),
+        onShare: () => qs("#shareBtn")?.click(),
+        onToggleTheme: () => qs("#themeToggleBtn")?.click(),
+        sheets: [
+          { backdrop: "#searchModal", box: ".modal-box", onClose: () => closeModalEl(qs("#searchModal")) },
+          { backdrop: "#shareModal", box: ".modal-box", onClose: () => closeModalEl(qs("#shareModal")) },
+          { backdrop: "#nodeModal", box: ".modal-box", onClose: () => closeModalEl(qs("#nodeModal")) }
+        ]
+      });
     }
   }
 
