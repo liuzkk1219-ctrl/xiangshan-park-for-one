@@ -344,17 +344,35 @@ html[data-theme="dark"] .ambient-canvas {
   letter-spacing: -0.016em;
 }
 
-/* Portfolio-matched Hero proportion */
-.hero-media {
-  border-radius: var(--radius-card);
+/* Unified White Elevated Hero Card (1:1 with 数字园 #heroStage.glass-card) */
+#pane-overview .hero-card {
+  background: var(--surface);
   border: 1px solid var(--hairline);
+  border-radius: var(--radius-card, 20px);
   box-shadow: var(--k-card-shadow);
+  padding: clamp(20px, 2.4vw, 30px);
+  overflow: hidden;
+}
+
+#pane-overview .hero-grid {
+  gap: clamp(22px, 3vw, 40px);
+  align-items: center;
+}
+
+.hero-media {
+  border-radius: var(--ui-inner, 14px);
+  border: 1px solid var(--hairline);
+  box-shadow: none;
   background: var(--surface-muted);
 }
 
 .hero-media img {
   object-fit: cover;
   background: transparent;
+}
+
+#pane-overview .hero-copy {
+  padding: 4px 0;
 }
 
 .hero-title {
@@ -392,6 +410,21 @@ html[data-theme="dark"] .ambient-canvas {
   line-height: 1.72;
   color: var(--ink-secondary);
   max-width: 34em;
+}
+
+/* Unified Dual Hero CTA Pair: Solid Primary + Soft-Gray Hairline Secondary */
+#pane-overview .hero-actions {
+  gap: 10px;
+}
+
+#pane-overview .hero-actions .btn-ghost {
+  background: var(--surface-muted);
+  border: 1px solid var(--hairline);
+  color: var(--ink);
+}
+
+#pane-overview .hero-actions .btn-ghost:hover {
+  border-color: var(--hairline-strong);
 }
 
 /* ==================== 6. PURE MONOCHROME CARDS, SPOTLIGHT & OBSIDIAN TILES ==================== */
@@ -1129,8 +1162,37 @@ html[data-theme="dark"] .strategy-card-media img {
     padding-inline: 12px;
     gap: 8px;
   }
+  .header-actions {
+    gap: 6px;
+  }
+  .header-actions .icon-btn,
+  .header-actions .share-pill-btn {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--hairline);
+  }
+  .site-main {
+    padding: 14px 14px calc(100px + var(--k-safe-bottom, env(safe-area-inset-bottom, 0px)));
+  }
+  #pane-overview .hero-card {
+    padding: 16px;
+    border-radius: 20px;
+  }
+  #pane-overview .hero-grid {
+    gap: 14px;
+  }
+  #pane-overview .hero-media {
+    border-radius: 14px;
+  }
+  #pane-overview .hero-copy {
+    padding: 2px 2px 0;
+    gap: 10px;
+  }
   .hero-title {
-    font-size: clamp(30px, 8vw, 38px);
+    font-size: clamp(28px, 7.6vw, 36px);
   }
   .hero-title-place {
     font-size: 0.52em;
@@ -1139,37 +1201,23 @@ html[data-theme="dark"] .strategy-card-media img {
   .hero-subtitle {
     font-size: 16.5px;
   }
-  .header-actions .icon-btn,
-  .header-actions .share-pill-btn {
-    width: 40px;
-    height: 40px;
-    min-width: 40px;
-    min-height: 40px;
+  #pane-overview .hero-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
   }
-  #mobileDock {
-    background: var(--dock-bg);
-    padding-bottom: calc(7px + var(--k-safe-bottom, env(safe-area-inset-bottom, 0px)));
-  }
-  #mobileDock .seg-btn {
-    min-width: var(--ui-target);
-    min-height: 60px;
-  }
-  #mobileDock .seg-btn:active .dock-icon,
-  #mobileDock .seg-btn.is-map:active .dock-icon {
-    transform: translateY(1px) scale(0.94);
-    transition-duration: var(--ui-press-time);
-  }
-  #mobileDock .seg-btn.is-map .dock-icon {
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24);
-  }
-  #mobileDock .seg-btn.is-map.active .dock-icon {
-    box-shadow: 0 0 0 2px var(--ink), 0 8px 22px rgba(0, 0, 0, 0.28);
+  #pane-overview .hero-actions button {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    font-size: 13px;
+    white-space: nowrap;
   }
   .site-footer-inner {
-    padding-bottom: calc(112px + var(--k-safe-bottom, env(safe-area-inset-bottom, 0px)));
+    padding-bottom: calc(108px + var(--k-safe-bottom, env(safe-area-inset-bottom, 0px)));
   }
   .toast-pill {
-    bottom: calc(100px + var(--k-safe-bottom, env(safe-area-inset-bottom, 0px)));
+    bottom: calc(92px + var(--k-safe-bottom, env(safe-area-inset-bottom, 0px)));
   }
   .masterplan-stage,
   .anchor-card {
@@ -1221,7 +1269,164 @@ html[data-theme="dark"] .strategy-card-media img {
   }
 }
 
-/* ==================== 12. REDUCED MOTION PARITY ==================== */
+/* ==================== 12. PIXEL-ALIGNED RAISED MAP DOCK (<=1080px, 1:1 WITH 林间驿) ==================== */
+@media (max-width: 1080px) {
+  #desktopSegWrap { display: none !important; }
+  .glass-header { padding-top: env(safe-area-inset-top, 0px); }
+  html {
+    scroll-padding-top: calc(64px + env(safe-area-inset-top, 0px));
+    scroll-padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px));
+  }
+  #mobileDock {
+    display: block !important;
+    position: fixed;
+    inset: auto 0 0;
+    transform: none;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 5px max(8px, env(safe-area-inset-right, 0px)) calc(7px + var(--k-safe-bottom, env(safe-area-inset-bottom, 0px))) max(8px, env(safe-area-inset-left, 0px));
+    border: 0;
+    border-top: 1px solid var(--hairline);
+    border-radius: 0;
+    background: var(--dock-bg);
+    backdrop-filter: saturate(150%) blur(20px);
+    -webkit-backdrop-filter: saturate(150%) blur(20px);
+    box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.05);
+    z-index: 45;
+  }
+  #mobileSegWrap {
+    max-width: 560px;
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: end;
+    width: 100%;
+    margin-inline: auto;
+    padding: 0;
+    gap: 0;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    overflow: visible;
+  }
+  #mobileSegSlider { display: none !important; }
+  #mobileDock .seg-btn {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 3px;
+    min-width: 44px;
+    min-height: 58px;
+    padding: 4px 0 3px;
+    border-radius: 12px;
+    border: 0;
+    background: none;
+    color: var(--ink-muted);
+    box-shadow: none;
+    font-size: 10.5px;
+    font-weight: 500;
+    line-height: 1.15;
+    touch-action: manipulation;
+  }
+  #mobileDock .seg-btn.active,
+  #mobileDock .seg-btn.active:hover {
+    color: var(--ink);
+    background: none;
+    box-shadow: none;
+    font-weight: 650;
+  }
+  #mobileDock .seg-btn.active:not(.is-map) .dock-icon svg {
+    filter: drop-shadow(0 0 0.45px currentColor);
+  }
+  #mobileDock .seg-btn:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: -2px;
+  }
+  #mobileDock .dock-icon {
+    width: 22px;
+    height: 22px;
+    display: grid;
+    place-items: center;
+    transition: transform 0.26s var(--ease-spring), color 0.2s ease, box-shadow 0.24s ease;
+  }
+  #mobileDock .dock-icon svg {
+    width: 22px;
+    height: 22px;
+  }
+  #mobileDock .dock-label {
+    white-space: nowrap;
+  }
+  #mobileDock .seg-btn.is-map {
+    position: relative;
+    min-height: 58px;
+    gap: 3px;
+    padding: 4px 0 3px;
+  }
+  #mobileDock .seg-btn.is-map .dock-icon {
+    width: 54px;
+    height: 54px;
+    margin-top: -14px;
+    transform: translateY(-4px);
+    border: 4px solid var(--surface);
+    border-radius: 50%;
+    box-sizing: border-box;
+    background: var(--accent-bg);
+    color: var(--accent-fg);
+    box-shadow: 0 6px 18px -4px rgba(0, 0, 0, 0.24);
+  }
+  #mobileDock .seg-btn.is-map .dock-icon svg {
+    width: 22px;
+    height: 22px;
+  }
+  #mobileDock .seg-btn.is-map.active .dock-icon {
+    box-shadow: 0 0 0 2px var(--ink), 0 8px 20px -4px rgba(0, 0, 0, 0.30);
+  }
+  #mobileDock .seg-btn.is-map .dock-label {
+    margin-top: -2px;
+    font-size: 10.5px;
+    line-height: 1.15;
+  }
+  #mobileDock .seg-btn:is(:active, .is-pressed) {
+    transform: none !important;
+  }
+  #mobileDock .seg-btn:not(.is-map):is(:active, .is-pressed) .dock-icon {
+    transform: scale(0.92);
+    transition-duration: var(--ui-press-time);
+  }
+  #mobileDock .seg-btn.is-map:is(:active, .is-pressed) .dock-icon {
+    transform: translateY(-2px) scale(0.94);
+    transition-duration: var(--ui-press-time);
+  }
+  #mobileDock .seg-btn:active .dock-label {
+    opacity: 0.64;
+  }
+  body.is-modal-open #mobileDock,
+  body.explore-open #mobileDock,
+  body.k-drawer-open #mobileDock,
+  body.k-sheet-open #mobileDock {
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1080px) {
+  .site-header-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 56px;
+  }
+  .site-footer-inner {
+    padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px));
+  }
+  .toast-pill {
+    bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* ==================== 13. REDUCED MOTION PARITY ==================== */
 @media (prefers-reduced-motion: reduce) {
   .view-pane,
   .mp-pin,
@@ -1241,7 +1446,12 @@ html[data-theme="dark"] .strategy-card-media img {
   }
   #mobileDock .seg-btn .dock-icon {
     transition: none !important;
+  }
+  #mobileDock .seg-btn:not(.is-map):is(:active, .is-pressed) .dock-icon {
     transform: none !important;
+  }
+  #mobileDock .seg-btn.is-map:is(:active, .is-pressed) .dock-icon {
+    transform: translateY(-4px) !important;
   }
   .lightbox-nav-btn:is(:active, .is-pressed) {
     transform: translateY(-50%) !important;
@@ -1270,7 +1480,10 @@ html[data-motion="reduce"] .explore-dialog .explore-pin {
 
 html[data-motion="reduce"] #mobileDock .seg-btn .dock-icon {
   transition: none !important;
-  transform: none !important;
+}
+
+html[data-motion="reduce"] #mobileDock .seg-btn.is-map .dock-icon {
+  transform: translateY(-4px) !important;
 }
 
 html[data-motion="reduce"] .lightbox-nav-btn:is(:active, .is-pressed) {
@@ -1287,39 +1500,4 @@ html[data-motion="reduce"] .lightbox-nav-btn:is(:active, .is-pressed) {
   html[data-motion="reduce"] .lightbox-nav-btn:is(:active, .is-pressed) {
     transform: none !important;
   }
-}
-
-/* K3 tablet navigation parity with 林间驿: retain the exact phone dock, extend only 768–1080px. */
-@media (min-width: 768px) and (max-width: 1080px) {
-  #desktopSegWrap { display:none !important; }
-  .glass-header { padding-top:env(safe-area-inset-top,0px); }
-  .site-header-inner { display:flex; justify-content:space-between; align-items:center; height:52px; }
-  html { scroll-padding-top:calc(65px + env(safe-area-inset-top,0px)); scroll-padding-bottom:calc(110px + env(safe-area-inset-bottom,0px)); }
-  #mobileDock {
-    display:block !important; position:fixed; inset:auto 0 0; transform:none; width:100%; max-width:none; margin:0;
-    padding:4px max(8px,env(safe-area-inset-right,0px)) calc(7px + var(--k-safe-bottom,env(safe-area-inset-bottom,0px))) max(8px,env(safe-area-inset-left,0px));
-    border:0; border-top:1px solid var(--hairline); border-radius:0; background:var(--dock-bg);
-    backdrop-filter:saturate(150%) blur(20px); -webkit-backdrop-filter:saturate(150%) blur(20px);
-    box-shadow:0 -7px 23px rgba(0,0,0,.055); z-index:45;
-  }
-  #mobileSegWrap { max-width:560px; display:grid !important; grid-template-columns:repeat(5,minmax(0,1fr)); align-items:end; width:100%; margin-inline:auto; padding:0; gap:0; background:none; border:0; border-radius:0; box-shadow:none; overflow:visible; }
-  #mobileSegSlider { display:none !important; }
-  #mobileDock .seg-btn { display:flex; flex-direction:column; justify-content:center; align-items:center; gap:4px; min-width:var(--ui-target,44px); min-height:60px; padding:6px 0 4px; border-radius:12px; border:0; background:none; color:var(--ink-secondary); box-shadow:none; font-size:11px; font-weight:500; line-height:1.2; touch-action:manipulation; }
-  #mobileDock .seg-btn.active,#mobileDock .seg-btn.active:hover { color:var(--ink); background:none; box-shadow:none; font-weight:650; }
-  #mobileDock .seg-btn:focus-visible { outline:2px solid var(--ink); outline-offset:-2px; }
-  #mobileDock .dock-icon { width:26px; height:26px; display:grid; place-items:center; transition:transform .30s var(--ease-spring),color .22s ease,box-shadow .25s ease; }
-  #mobileDock .dock-icon svg { width:25px; height:25px; }
-  #mobileDock .dock-label { white-space:nowrap; }
-  #mobileDock .seg-btn.is-map { position:relative; min-height:60px; gap:2px; padding-top:0; }
-  #mobileDock .seg-btn.is-map .dock-icon { width:56px; height:56px; margin-top:-17px; border:5px solid var(--surface); border-radius:50%; background:var(--accent-bg); color:var(--accent-fg); box-shadow:0 6px 18px rgba(0,0,0,.24); }
-  #mobileDock .seg-btn.is-map.active .dock-icon { box-shadow:0 0 0 2px var(--ink),0 8px 22px rgba(0,0,0,.28); }
-  #mobileDock .seg-btn.is-map .dock-label { font-size:10px; }
-  #mobileDock .seg-btn:active .dock-icon,#mobileDock .seg-btn.is-map:active .dock-icon { transform:translateY(1px) scale(.94); transition-duration:var(--ui-press-time); }
-  #mobileDock .seg-btn:active .dock-label { opacity:.64; }
-  .site-footer-inner { padding-bottom:calc(112px + env(safe-area-inset-bottom,0px)); }
-  .toast-pill { bottom:calc(100px + env(safe-area-inset-bottom,0px)); }
-  body.is-modal-open #mobileDock,body.explore-open #mobileDock { visibility:hidden; pointer-events:none; }
-}
-@media (min-width:768px) and (max-width:1080px) and (prefers-reduced-motion:reduce) {
-  #mobileDock .seg-btn .dock-icon { transition:none !important; transform:none !important; }
 }
