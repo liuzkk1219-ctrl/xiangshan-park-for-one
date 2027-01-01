@@ -1,133 +1,1269 @@
-/* R242 — K common design language applied to the five project views and their overlays.
-   Root K tokens come from /styles/k-system.css; local fallbacks preserve this site if unavailable.
-   Deliberately keep the Digital Oasis raised-map dock, project geometry and editorial image layouts. */
-html:not([data-theme="dark"]){
-  --bg-canvas:var(--k-bg,#f5f5f7);--surface:var(--k-paper,#fff);--ink:var(--k-ink,#1d1d1f);
-  --ink-muted:var(--k-muted,#6e6e73);--hairline:var(--k-line,rgba(29,29,31,.10));
-  --dock-bg:var(--k-dock,rgba(255,255,255,.93));--accent-bg:var(--k-ink,#1d1d1f);
-  --accent-fg:var(--k-paper,#fff);
-}
-html[data-theme="dark"]{
-  --bg-canvas:var(--k-bg,#000);--surface:var(--k-paper,#141416);--ink:var(--k-ink,#f5f5f7);
-  --ink-muted:var(--k-muted,#a1a1a6);--hairline:var(--k-line,rgba(255,255,255,.12));
-  --dock-bg:var(--k-dock,rgba(22,22,25,.93));--accent-bg:var(--k-ink,#f5f5f7);
-  --accent-fg:var(--k-bg,#000);
-}
-:root{
-  --radius-card:var(--k-card-radius,20px);--ui-pill:var(--k-pill-radius,999px);
-  --ui-target:var(--k-target,44px);--ui-press-time:var(--k-press-duration,160ms);
-  --ui-ease:var(--k-ease,cubic-bezier(.2,.8,.2,1));--ui-inner:14px;
-  --ui-section-gap:clamp(30px,3.8vw,52px);
-}
-/* One readable scale for concepts, node cards, site data, plates and modal captions. */
-.section-stack{gap:var(--ui-section-gap)}
-.section-title{line-height:1.18;letter-spacing:-.027em;font-weight:650}
-.section-eyebrow,.explore-kicker{font-size:11px;font-weight:600;letter-spacing:.08em;color:var(--ink-muted)}
-.section-desc,.hero-lead,.anchor-desc,.node-card-desc,.diagram-desc,.board-desc{line-height:1.64}
-.subsection-title,.editorial-board-label{font-weight:650;letter-spacing:-.014em}
-.metric-card,.strategy-card,.gradient-stage,.anchor-card,.node-card,.infra-card,.diagram-card,.elevation-bar-list,.board-frame,.masterplan-stage,.walk-media,.polish-plate-wrap{
-  border-radius:var(--radius-card)
-}
-.hero-media,.polish-board-preview{border-radius:var(--radius-card)}
-.anchor-main-frame,.anchor-thumb,.masterplan-wrap,.mp-preview-bar,.walk-media-frame,.infra-card-media,.node-detail-hero,.board-plate,.board-placeholder,.process-item-media{
-  border-radius:var(--ui-inner)
-}
-.node-card-title,.diagram-title,.board-title,.infra-card-title,.strategy-card-title{font-weight:650;letter-spacing:-.012em}
-.anchor-spec-item,.polish-node-picker,.search-input-wrap{border-radius:var(--ui-inner)}
-/* Same pill controls in overview, anchors, map filters, ecology details, boards and overlays. */
-.btn-primary,.btn-ghost,.btn-muted,.filter-pill,.share-pill-btn,.lightbox-ctrl-btn,.search-item,.explore-actions button,.explore-close{
-  min-height:var(--ui-target);border-radius:var(--ui-pill)
-}
-.icon-btn,.lightbox-nav-btn,.explore-close{min-width:var(--ui-target);min-height:var(--ui-target)}
-.explore-close{width:var(--ui-target);height:var(--ui-target);display:grid;place-items:center;flex:0 0 auto}
-.btn-primary,.btn-ghost,.btn-muted,.filter-pill,.share-pill-btn,.lightbox-ctrl-btn,.explore-actions button{
-  line-height:1.35;touch-action:manipulation
-}
-.btn-ghost,.filter-pill,.share-pill-btn,.explore-actions button,.explore-close,.icon-btn{border-color:var(--hairline)}
-:is(.btn-primary,.btn-ghost,.btn-muted,.filter-pill,.share-pill-btn,.icon-btn,.lightbox-ctrl-btn,.search-item,.explore-close,.explore-actions button){
-  transition:transform var(--ui-press-time) var(--ui-ease),background-color var(--ui-press-time) ease,border-color var(--ui-press-time) ease
-}
-:is(.btn-primary,.btn-ghost,.btn-muted,.filter-pill,.share-pill-btn,.icon-btn,.lightbox-ctrl-btn,.search-item,.explore-close,.explore-actions button):is(:active,.is-pressed){
-  transform:scale(.97)!important
-}
-:is(.btn-primary,.btn-ghost,.btn-muted,.filter-pill,.share-pill-btn,.icon-btn,.search-item,.explore-close,.explore-actions button):focus-visible{
-  outline:2px solid var(--ink);outline-offset:2px
-}
-.lightbox-nav-btn:is(:active,.is-pressed){transform:translateY(-50%) scale(.97)!important}
-@media(max-width:767px){.lightbox-nav-btn:is(:active,.is-pressed){transform:scale(.97)!important}}
+/* K Unified Design & Motion System for 一席之地 · 香山湿地公园
+ * Synchronized 1:1 with K · Portfolio Hub (liuzkk1219-ctrl.github.io)
+ * and Digital Oasis / Linjianyi (shuziyuan-boundary-archive).
+ * Root K tokens come from /styles/k-system.css; local fallbacks keep the site standalone.
+ */
 
-.header-actions .icon-btn,.header-actions .share-pill-btn{min-height:var(--ui-target);min-width:var(--ui-target)}
-.brand-link,#desktopSegWrap .seg-btn{min-height:var(--ui-target)}
-.brand-link{align-items:center}
-.header-actions svg,.modal-head .icon-btn svg,.explore-actions svg,.explore-close svg,.lightbox-nav-btn svg{
-  width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto
+/* ==================== 1. UNIFIED K MONOCHROME TOKENS ==================== */
+html:not([data-theme="dark"]) {
+  --bg-canvas: var(--k-bg, #f5f5f7);
+  --surface: var(--k-paper, #ffffff);
+  --surface-subtle: rgba(255, 255, 255, 0.84);
+  --surface-muted: #ebebf0;
+  --ink: var(--k-ink, #1d1d1f);
+  --ink-secondary: #515154;
+  --ink-muted: var(--k-muted, #6e6e73);
+  --hairline: var(--k-line, rgba(29, 29, 31, 0.10));
+  --hairline-strong: rgba(29, 29, 31, 0.20);
+  --dock-bg: var(--k-dock, rgba(255, 255, 255, 0.93));
+  --glass-bg: rgba(245, 245, 247, 0.84);
+  --seg-track: #e8e8ed;
+  --accent-bg: var(--k-ink, #1d1d1f);
+  --accent-fg: var(--k-paper, #ffffff);
+  --accent-hover: #000000;
+  --k-card-shadow: var(--k-shadow, 0 12px 36px -24px rgba(29, 29, 31, 0.22));
+  --k-card-shadow-hover: 0 18px 44px -22px rgba(29, 29, 31, 0.26);
+  --spotlight-rgba: rgba(29, 29, 31, 0.038);
 }
-#desktopSegWrap .seg-btn{display:inline-flex;align-items:center;justify-content:center}
-.polish-node-picker select,.explore-controls select,.search-input{min-height:var(--ui-target);font-size:16px}
-.polish-node-picker select,.explore-controls select{border-radius:var(--ui-pill);padding-inline:12px}
-.editorial-disclosure>summary,.map-legend>summary,.hero-copy .polish-context summary{min-height:var(--ui-target)}
-.filter-pill{padding-inline:14px}
-.node-filter-bar{gap:8px}
-/* Exact plan-pin appearance remains small; extend touch hit box without moving verified points. */
-@media(pointer:coarse){.mp-pin::before{content:"";position:absolute;inset:-8px;border-radius:50%}}
-/* One overlay language; keep the darkroom image itself dark and its contrast high. */
-.modal-backdrop:not(.lightbox-backdrop),.explore-dialog::backdrop{
-  background:rgba(15,15,18,.58)
-}
-.modal-box,.explore-dialog{border-radius:var(--radius-card);border-color:var(--hairline)}
-.modal-title,.explore-head h2{font-size:clamp(18px,2vw,24px);line-height:1.22;letter-spacing:-.02em;font-weight:650}
-.modal-head{min-height:64px}
-.search-input-wrap{padding:9px 12px;margin:10px;border:1px solid var(--hairline)}
-.search-results{padding:0 10px 10px}
-.search-item{padding:10px 14px;text-align:left}
-.lightbox-bar{padding-top:max(12px,env(safe-area-inset-top))}
-.lightbox-img{border-radius:var(--ui-inner)}
-.lightbox-nav-btn:focus-visible,.lightbox-ctrl-btn:focus-visible{outline:2px solid #f5f5f7;outline-offset:2px}
-.modal-foot .btn-primary,.modal-foot .btn-ghost,.modal-foot .btn-muted{min-height:var(--ui-target)}
-/* R240 3D keeps geometry-based full-park fit; controls use same rounded, line-icon language. */
-.explore-canvas{border-radius:var(--ui-inner)}
-.explore-controls{display:grid;grid-template-columns:minmax(180px,auto) minmax(0,1fr);grid-template-areas:"point actions" "hint hint";align-items:center;gap:9px 14px}
-.explore-controls #explorePointLabel{grid-area:point;margin:0;white-space:nowrap}
-.explore-controls .explore-actions{grid-area:actions;justify-content:flex-end;gap:8px}
-.explore-controls>p{grid-area:hint;margin:0}
-.explore-actions button{display:inline-flex;justify-content:center;align-items:center;gap:5px}
-.explore-actions button[aria-pressed="true"]{border-color:var(--accent-bg)}
-.explore-actions button[data-explore-action="reset"]{padding-inline:14px}
-.explore-dialog button:is(:active,.is-pressed):not(.explore-pin){transform:scale(.97)}
-.explore-pin:active{transform:translate(-50%,-50%) scale(.97)!important}
-@media(max-width:900px){
-  .explore-controls{grid-template-columns:minmax(0,1fr);grid-template-areas:"point" "actions" "hint"}
-  .explore-controls .explore-actions{justify-content:flex-start}
-}
-@media(max-width:767px){
-  :root{--ui-section-gap:28px}
-  .header-actions .icon-btn,.header-actions .share-pill-btn{width:var(--ui-target);height:var(--ui-target)}
-  #mobileDock{background:var(--dock-bg);padding-bottom:calc(7px + var(--k-safe-bottom,env(safe-area-inset-bottom,0px)))}
-  #mobileDock .seg-btn{min-width:var(--ui-target);min-height:60px}
-  #mobileDock .seg-btn:active .dock-icon,#mobileDock .seg-btn.is-map:active .dock-icon{transform:translateY(1px) scale(.97);transition-duration:var(--ui-press-time)}
-  #mobileDock .seg-btn.is-map .dock-icon{box-shadow:0 6px 18px #0003}
-  .masterplan-stage,.anchor-card{padding:14px}
-  .diagram-body{padding:14px 16px}
-  .node-card-title,.diagram-title,.board-title{font-size:16px}
-  .explore-actions button:last-child{padding-inline:12px}
-}
-@media(max-width:375px){
-  .site-header-inner{padding-inline:10px;gap:6px}
-  .header-actions{gap:3px}
-  .explore-controls .explore-actions{gap:6px}
-}
-@media(prefers-reduced-motion:reduce){
-  :is(.btn-primary,.btn-ghost,.btn-muted,.filter-pill,.share-pill-btn,.icon-btn,.lightbox-ctrl-btn,.search-item,.explore-close,.explore-actions button):is(:active,.is-pressed){transform:none!important}
-  .explore-dialog button:is(:active,.is-pressed):not(.explore-pin){transform:none!important}
-  .explore-dialog .explore-pin{transform:translate(-50%,-50%)!important}
-  #mobileDock .seg-btn .dock-icon{transition:none!important;transform:none!important}
-}
-html[data-motion="reduce"] :is(.btn-primary,.btn-ghost,.btn-muted,.filter-pill,.share-pill-btn,.icon-btn,.lightbox-ctrl-btn,.search-item,.explore-close,.explore-actions button):is(:active,.is-pressed){transform:none!important}
-html[data-motion="reduce"] .explore-dialog button:is(:active,.is-pressed):not(.explore-pin){transform:none!important}
-html[data-motion="reduce"] .explore-dialog .explore-pin{transform:translate(-50%,-50%)!important}
-html[data-motion="reduce"] #mobileDock .seg-btn .dock-icon{transition:none!important;transform:none!important}
 
-@media(prefers-reduced-motion:reduce){.lightbox-nav-btn:is(:active,.is-pressed){transform:translateY(-50%)!important}}
-html[data-motion="reduce"] .lightbox-nav-btn:is(:active,.is-pressed){transform:translateY(-50%)!important}
-@media(max-width:767px) and (prefers-reduced-motion:reduce){.lightbox-nav-btn:is(:active,.is-pressed){transform:none!important}}
-@media(max-width:767px){html[data-motion="reduce"] .lightbox-nav-btn:is(:active,.is-pressed){transform:none!important}}
+html[data-theme="dark"] {
+  --bg-canvas: var(--k-bg, #000000);
+  --surface: var(--k-paper, #141416);
+  --surface-subtle: rgba(24, 24, 27, 0.84);
+  --surface-muted: #1e1e22;
+  --ink: var(--k-ink, #f5f5f7);
+  --ink-secondary: #a1a1a6;
+  --ink-muted: var(--k-muted, #a1a1a6);
+  --hairline: var(--k-line, rgba(255, 255, 255, 0.12));
+  --hairline-strong: rgba(255, 255, 255, 0.24);
+  --dock-bg: var(--k-dock, rgba(20, 20, 22, 0.93));
+  --glass-bg: rgba(0, 0, 0, 0.82);
+  --seg-track: #1c1c20;
+  --accent-bg: var(--k-ink, #f5f5f7);
+  --accent-fg: var(--k-bg, #000000);
+  --accent-hover: #ffffff;
+  --k-card-shadow: var(--k-shadow, 0 14px 40px -22px rgba(0, 0, 0, 0.72));
+  --k-card-shadow-hover: 0 22px 50px -20px rgba(0, 0, 0, 0.86);
+  --spotlight-rgba: rgba(255, 255, 255, 0.055);
+}
+
+:root {
+  --radius-card: var(--k-card-radius, 20px);
+  --ui-pill: var(--k-pill-radius, 999px);
+  --ui-target: var(--k-target, 44px);
+  --ui-press-time: var(--k-press-duration, 160ms);
+  --ui-ease: var(--k-ease, cubic-bezier(0.2, 0.8, 0.2, 1));
+  --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ui-inner: 14px;
+  --ui-section-gap: clamp(32px, 4vw, 56px);
+}
+
+html {
+  scroll-behavior: auto;
+}
+
+/* ==================== 2. AMBIENT STUDIO WASH & PROGRESS HAIRLINE ==================== */
+#scrollProgressBar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--ink);
+  transform-origin: left center;
+  transform: scaleX(0);
+  z-index: 75;
+  pointer-events: none;
+  opacity: 0.82;
+  transition: transform 0.08s linear;
+}
+
+.ambient-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.42;
+  background:
+    radial-gradient(760px circle at 14% 0%, rgba(255, 255, 255, 0.92), transparent 60%),
+    radial-gradient(640px circle at 86% 18%, rgba(232, 232, 237, 0.62), transparent 62%),
+    radial-gradient(820px circle at 50% 100%, rgba(226, 226, 231, 0.42), transparent 65%);
+}
+
+html[data-theme="dark"] .ambient-canvas {
+  opacity: 0.24;
+  background:
+    radial-gradient(720px circle at 18% 0%, rgba(255, 255, 255, 0.06), transparent 60%),
+    radial-gradient(680px circle at 84% 24%, rgba(255, 255, 255, 0.035), transparent 64%);
+}
+
+/* ==================== 3. HEADER & UNIFIED NAVIGATION ==================== */
+.glass-header {
+  background: var(--glass-bg);
+  border-bottom: 1px solid var(--hairline);
+  backdrop-filter: saturate(160%) blur(18px);
+  -webkit-backdrop-filter: saturate(160%) blur(18px);
+}
+
+.brand-link,
+#desktopSegWrap .seg-btn {
+  min-height: var(--ui-target);
+}
+
+.brand-link {
+  align-items: center;
+}
+
+#desktopSegWrap {
+  border-radius: var(--ui-pill);
+}
+
+#desktopSegWrap .seg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
+}
+
+.header-actions {
+  gap: 8px;
+}
+
+.header-actions .icon-btn,
+.header-actions .share-pill-btn {
+  min-height: var(--ui-target);
+  min-width: var(--ui-target);
+  width: var(--ui-target);
+  height: var(--ui-target);
+  padding: 0;
+}
+
+.header-actions .share-btn-label {
+  display: none;
+}
+
+.header-portfolio-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: var(--ui-target);
+  padding: 0 16px;
+  border-radius: var(--ui-pill);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.portfolio-pill-arrow {
+  font-size: 12px;
+  opacity: 0.78;
+  transition: transform 0.24s var(--ease-apple);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .header-portfolio-pill:hover .portfolio-pill-arrow {
+    transform: translate(2px, -2px);
+  }
+}
+
+.header-actions svg,
+.modal-head .icon-btn svg,
+.explore-actions svg,
+.explore-close svg,
+.lightbox-nav-btn svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: 0 0 auto;
+}
+
+@media (max-width: 1023px) {
+  .header-portfolio-pill {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .header-actions .share-pill-btn {
+    width: auto;
+    padding: 0 14px;
+  }
+  .header-actions .share-btn-label {
+    display: inline;
+  }
+}
+
+/* ==================== 4. SINGLE-LAYER DIRECTIONAL GPU PANE TRANSITIONS ==================== */
+/* Matches Linjianyi R2 zero-ghosting + Portfolio Apple cross-glide curve */
+@keyframes kPaneEnterFade {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.996);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes kPaneEnterRight {
+  from {
+    opacity: 0;
+    transform: translate3d(18px, 0, 0) scale(0.996);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes kPaneEnterLeft {
+  from {
+    opacity: 0;
+    transform: translate3d(-18px, 0, 0) scale(0.996);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes kCardRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes kDisclosureReveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -4px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes kPinPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(29, 29, 31, 0.36), 0 8px 22px rgba(0, 0, 0, 0.38);
+  }
+  50% {
+    box-shadow: 0 0 0 9px rgba(29, 29, 31, 0), 0 10px 26px rgba(0, 0, 0, 0.44);
+  }
+}
+
+.view-pane {
+  will-change: auto;
+  transition: none;
+}
+
+.view-pane:not(.is-active) {
+  display: none !important;
+}
+
+.view-pane.is-active {
+  display: block;
+  position: relative;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+}
+
+.view-pane.is-active.is-enter-right {
+  animation: kPaneEnterRight 300ms var(--ease-apple) both;
+}
+
+.view-pane.is-active.is-enter-left {
+  animation: kPaneEnterLeft 300ms var(--ease-apple) both;
+}
+
+.view-pane.is-active.is-no-transition {
+  animation: none !important;
+}
+
+/* ==================== 5. EDITORIAL TYPOGRAPHY & HERO PARITY ==================== */
+.section-stack {
+  gap: var(--ui-section-gap);
+}
+
+.section-head {
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.section-title {
+  font-size: clamp(26px, 3vw, 38px);
+  line-height: 1.16;
+  letter-spacing: -0.03em;
+  font-weight: 650;
+}
+
+.section-eyebrow,
+.explore-kicker,
+.hero-eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+}
+
+.section-desc,
+.hero-lead,
+.anchor-desc,
+.node-card-desc,
+.diagram-desc,
+.board-desc {
+  line-height: 1.68;
+}
+
+.subsection-title,
+.editorial-board-label {
+  font-weight: 650;
+  letter-spacing: -0.016em;
+}
+
+/* Portfolio-matched Hero proportion */
+.hero-media {
+  border-radius: var(--radius-card);
+  border: 1px solid var(--hairline);
+  box-shadow: var(--k-card-shadow);
+  background: var(--surface-muted);
+}
+
+.hero-media img {
+  object-fit: cover;
+  background: transparent;
+}
+
+.hero-title {
+  font-size: clamp(38px, 4.2vw, 56px);
+  font-weight: 700;
+  letter-spacing: -0.038em;
+  line-height: 1.08;
+}
+
+.hero-title-main {
+  display: inline-block;
+}
+
+.hero-title-place {
+  display: block;
+  margin-top: 8px;
+  font-size: 0.48em;
+  font-weight: 500;
+  letter-spacing: -0.022em;
+  line-height: 1.28;
+  color: var(--ink-secondary);
+}
+
+.hero-subtitle {
+  font-size: clamp(16px, 1.38vw, 19px);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.45;
+  color: var(--ink);
+  margin-top: 2px;
+}
+
+.hero-lead {
+  font-size: 14.5px;
+  line-height: 1.72;
+  color: var(--ink-secondary);
+  max-width: 34em;
+}
+
+/* ==================== 6. PURE MONOCHROME CARDS, SPOTLIGHT & OBSIDIAN TILES ==================== */
+.metric-card,
+.strategy-card,
+.gradient-stage,
+.anchor-card,
+.node-card,
+.infra-card,
+.diagram-card,
+.elevation-bar-list,
+.board-frame,
+.masterplan-stage,
+.walk-media,
+.polish-plate-wrap {
+  position: relative;
+  border-radius: var(--radius-card);
+  border-color: var(--hairline);
+}
+
+.anchor-card,
+.masterplan-stage,
+.diagram-card,
+.node-card,
+.elevation-bar-list {
+  box-shadow: var(--k-card-shadow);
+}
+
+/* Subtle cursor spotlight sheen (Linjianyi parity) */
+.gradient-stage::after,
+.anchor-card::after,
+.node-card::after,
+.diagram-card::after,
+.metric-card::after,
+.masterplan-stage::after,
+.elevation-bar-list::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), var(--spotlight-rgba), transparent 65%);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .gradient-stage:hover::after,
+  .anchor-card:hover::after,
+  .node-card:hover::after,
+  .diagram-card:hover::after,
+  .metric-card:hover::after,
+  .masterplan-stage:hover::after,
+  .elevation-bar-list:hover::after {
+    opacity: 1;
+  }
+}
+
+.gradient-stage.is-active::after {
+  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.09), transparent 65%);
+}
+
+.polish-board-preview {
+  border-radius: var(--radius-card);
+}
+
+.anchor-main-frame,
+.anchor-thumb,
+.masterplan-wrap,
+.mp-preview-bar,
+.walk-media-frame,
+.infra-card-media,
+.node-detail-hero,
+.board-plate,
+.board-placeholder,
+.process-item-media {
+  border-radius: var(--ui-inner);
+}
+
+.node-card-title,
+.diagram-title,
+.board-title,
+.infra-card-title,
+.strategy-card-title {
+  font-weight: 650;
+  letter-spacing: -0.014em;
+}
+
+.anchor-spec-item,
+.polish-node-picker,
+.search-input-wrap {
+  border-radius: var(--ui-inner);
+}
+
+/* Linjianyi-inspired Interactive 4-Stage Monochrome Obsidian Tiles */
+.gradient-stage {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--hairline);
+  box-shadow: var(--k-card-shadow);
+  padding: 20px;
+  gap: 10px;
+  transition:
+    transform 0.34s var(--ease-spring),
+    background-color 0.34s var(--ease-apple),
+    color 0.28s ease,
+    border-color 0.28s ease,
+    box-shadow 0.34s var(--ease-apple);
+}
+
+.gradient-stage-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--hairline);
+  transition: border-color 0.28s ease;
+}
+
+.gradient-stage-top .tag-pill {
+  margin-left: auto;
+  margin-right: 4px;
+  background: var(--surface-muted);
+  color: var(--ink-muted);
+  border-color: transparent;
+}
+
+.gradient-char {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  transition: color 0.28s ease;
+}
+
+.stage-arrow {
+  width: 32px;
+  height: 32px;
+  border-radius: 9999px;
+  background: var(--surface-muted);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+  transition: transform 0.28s var(--ease-spring), background-color 0.28s ease, color 0.28s ease;
+}
+
+.gradient-stage-title {
+  color: var(--ink);
+  transition: color 0.28s ease;
+}
+
+.gradient-stage > .font-mono-num {
+  color: var(--ink-muted) !important;
+  transition: color 0.28s ease, opacity 0.28s ease;
+}
+
+.gradient-stage.is-active {
+  background: var(--accent-bg);
+  color: var(--accent-fg);
+  border-color: transparent;
+  box-shadow: 0 18px 42px -16px rgba(0, 0, 0, 0.36);
+}
+
+.gradient-stage.is-active .gradient-stage-top {
+  border-bottom-color: rgba(255, 255, 255, 0.14);
+}
+
+html[data-theme="dark"] .gradient-stage.is-active .gradient-stage-top {
+  border-bottom-color: rgba(0, 0, 0, 0.12);
+}
+
+.gradient-stage.is-active .gradient-char,
+.gradient-stage.is-active .gradient-stage-title {
+  color: var(--accent-fg);
+}
+
+.gradient-stage.is-active > .font-mono-num {
+  color: var(--accent-fg) !important;
+  opacity: 0.68;
+}
+
+.gradient-stage.is-active .tag-pill {
+  background: rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.86);
+}
+
+html[data-theme="dark"] .gradient-stage.is-active .tag-pill {
+  background: rgba(0, 0, 0, 0.10);
+  color: rgba(0, 0, 0, 0.72);
+}
+
+.gradient-stage.is-active .stage-arrow {
+  background: var(--accent-fg);
+  color: var(--accent-bg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .gradient-stage:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--k-card-shadow-hover);
+  }
+  .gradient-stage.is-active:hover {
+    box-shadow: 0 22px 48px -16px rgba(0, 0, 0, 0.46);
+  }
+  .gradient-stage:hover .stage-arrow {
+    transform: translate(2px, -2px);
+  }
+}
+
+/* Pure K Monochrome Semantic Pills & Dots */
+.tag-pill.is-terracotta {
+  background: var(--accent-bg);
+  color: var(--accent-fg);
+  border-color: transparent;
+}
+
+.tag-pill.is-slate,
+.tag-pill.is-sage,
+.tag-pill.is-wood {
+  background: var(--surface-muted);
+  color: var(--ink-secondary);
+  border-color: var(--hairline);
+}
+
+.accent-dot.is-terracotta {
+  background: currentColor;
+}
+
+.accent-dot.is-slate,
+.accent-dot.is-sage,
+.accent-dot.is-wood {
+  background: var(--ink-muted);
+}
+
+.node-card-star {
+  background: rgba(20, 20, 22, 0.88);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.node-card.is-highlighted {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 1px var(--ink), var(--k-card-shadow-hover);
+}
+
+/* High-Contrast Monochrome Masterplan Pins (Crisp over Colorful Landscape Plan) */
+.mp-pin {
+  background: #ffffff;
+  color: #1d1d1f;
+  border: 2px solid rgba(29, 29, 31, 0.24);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+}
+
+.mp-pin.is-core {
+  background: #111111;
+  color: #ffffff;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 0 0 3px rgba(17, 17, 17, 0.22), 0 8px 20px rgba(0, 0, 0, 0.34);
+}
+
+.mp-pin.is-active,
+.mp-pin.is-core.is-active {
+  background: #111111;
+  color: #ffffff;
+  border: 2.5px solid #ffffff;
+  transform: translate(-50%, -50%) scale(1.22);
+  animation: kPinPulse 2.4s ease-in-out infinite;
+}
+
+/* Graduated Monochrome Elevation Bars (Matches Linjianyi Telemetry Meters) */
+.elevation-fill {
+  background: var(--ink);
+  opacity: 0.72;
+}
+
+.elevation-fill.is-terracotta {
+  background: var(--ink);
+  opacity: 0.94;
+}
+
+.elevation-fill.is-wood {
+  background: var(--ink);
+  opacity: 0.80;
+}
+
+.elevation-fill.is-sage {
+  background: var(--ink);
+  opacity: 0.62;
+}
+
+.elevation-fill.is-slate {
+  background: var(--ink);
+  opacity: 0.44;
+}
+
+/* Clean Gallery Mat Framing for Plates & Diagrams */
+.editorial-plates .process-item:first-child .process-item-media img {
+  object-fit: cover;
+}
+
+.editorial-plates .process-item:not(:first-child) .process-item-media {
+  background: #ffffff;
+  padding: 6px;
+}
+
+html[data-theme="dark"] .diagram-media,
+html[data-theme="dark"] .strategy-card-media {
+  background: #f5f5f7;
+}
+
+html[data-theme="dark"] .diagram-media img,
+html[data-theme="dark"] .strategy-card-media img {
+  background: transparent;
+  filter: none;
+}
+
+/* ==================== 7. PORTFOLIO-STYLE DISCLOSURES (<details>) ==================== */
+.editorial-disclosure > summary,
+.map-legend > summary,
+.hero-copy .polish-context summary {
+  min-height: var(--ui-target);
+  transition: color 0.2s ease;
+}
+
+.editorial-disclosure > summary::after {
+  content: "+";
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  background: var(--surface-muted);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1;
+  transition: transform 0.32s var(--ease-spring), background-color 0.22s ease, color 0.22s ease;
+}
+
+.editorial-disclosure[open] > summary::after {
+  content: "+";
+  transform: rotate(45deg);
+  background: var(--accent-bg);
+  color: var(--accent-fg);
+}
+
+.polish-context summary::before {
+  content: "+";
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  background: var(--surface-muted);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1;
+  flex-shrink: 0;
+  transition: transform 0.32s var(--ease-spring), background-color 0.22s ease, color 0.22s ease;
+}
+
+.polish-context[open] summary::before {
+  content: "+";
+  transform: rotate(45deg);
+  background: var(--accent-bg);
+  color: var(--accent-fg);
+}
+
+.editorial-disclosure[open] > .editorial-evidence-body,
+.editorial-disclosure[open] > .editorial-archive-body,
+.polish-context[open] > p,
+.polish-context[open] > .tag-row,
+.polish-context[open] > .editorial-related-actions {
+  animation: kDisclosureReveal 260ms var(--ease-apple) both;
+}
+
+/* ==================== 8. UNIFIED PILL CONTROLS & TOUCH TARGETS ==================== */
+.btn-primary,
+.btn-ghost,
+.btn-muted,
+.filter-pill,
+.share-pill-btn,
+.lightbox-ctrl-btn,
+.search-item,
+.explore-actions button,
+.explore-close {
+  min-height: var(--ui-target);
+  border-radius: var(--ui-pill);
+}
+
+.icon-btn,
+.lightbox-nav-btn,
+.explore-close {
+  min-width: var(--ui-target);
+  min-height: var(--ui-target);
+}
+
+.explore-close {
+  width: var(--ui-target);
+  height: var(--ui-target);
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+}
+
+.btn-primary,
+.btn-ghost,
+.btn-muted,
+.filter-pill,
+.share-pill-btn,
+.lightbox-ctrl-btn,
+.explore-actions button {
+  line-height: 1.35;
+  touch-action: manipulation;
+}
+
+.btn-ghost,
+.filter-pill,
+.share-pill-btn,
+.explore-actions button,
+.explore-close,
+.icon-btn {
+  border-color: var(--hairline);
+}
+
+:is(.btn-primary, .btn-ghost, .btn-muted, .filter-pill, .share-pill-btn, .icon-btn, .lightbox-ctrl-btn, .search-item, .explore-close, .explore-actions button) {
+  transition:
+    transform var(--ui-press-time) var(--ui-ease),
+    background-color var(--ui-press-time) ease,
+    border-color var(--ui-press-time) ease,
+    color var(--ui-press-time) ease,
+    box-shadow var(--ui-press-time) ease;
+}
+
+:is(.btn-primary, .btn-ghost, .btn-muted, .filter-pill, .share-pill-btn, .icon-btn, .lightbox-ctrl-btn, .search-item, .explore-close, .explore-actions button):is(:active, .is-pressed) {
+  transform: scale(0.97) !important;
+}
+
+:is(.btn-primary, .btn-ghost, .btn-muted, .filter-pill, .share-pill-btn, .icon-btn, .lightbox-ctrl-btn, .search-item, .explore-close, .explore-actions button):focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.lightbox-nav-btn:is(:active, .is-pressed) {
+  transform: translateY(-50%) scale(0.97) !important;
+}
+
+@media (max-width: 767px) {
+  .lightbox-nav-btn:is(:active, .is-pressed) {
+    transform: scale(0.97) !important;
+  }
+}
+
+.polish-node-picker select,
+.explore-controls select,
+.search-input {
+  min-height: var(--ui-target);
+  font-size: 16px;
+}
+
+.polish-node-picker select,
+.explore-controls select {
+  border-radius: var(--ui-pill);
+  padding-inline: 14px;
+}
+
+.filter-pill {
+  padding-inline: 15px;
+}
+
+.node-filter-bar {
+  gap: 8px;
+}
+
+@media (pointer: coarse) {
+  .mp-pin::before {
+    content: "";
+    position: absolute;
+    inset: -8px;
+    border-radius: 50%;
+  }
+}
+
+/* ==================== 9. UNIFIED OVERLAYS, SHARE FOLIO & GALLERY LIGHTBOX ==================== */
+.modal-backdrop:not(.lightbox-backdrop),
+.explore-dialog::backdrop {
+  background: rgba(12, 12, 14, 0.52);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.modal-box,
+.explore-dialog {
+  border-radius: var(--radius-card);
+  border-color: var(--hairline);
+}
+
+.modal-title,
+.explore-head h2 {
+  font-size: clamp(17px, 1.8vw, 22px);
+  line-height: 1.24;
+  letter-spacing: -0.022em;
+  font-weight: 650;
+}
+
+.modal-head {
+  min-height: 62px;
+}
+
+/* Share Invitation Folio Modal (1:1 Apple Portfolio Sheet) */
+.share-modal-box {
+  max-width: 400px;
+  border-radius: 28px;
+}
+
+.share-modal-head {
+  padding: 16px 20px 12px;
+  border-bottom: 0;
+}
+
+.share-head-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.share-stock-seg {
+  padding: 2px;
+}
+
+.share-stock-seg .seg-btn {
+  min-height: 32px;
+  padding: 4px 11px;
+  font-size: 12px;
+}
+
+.share-modal-body {
+  padding: 4px 20px 16px;
+}
+
+.folio-emblem {
+  border-radius: 10px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
+}
+
+.folio-tagline {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--af-ink);
+  letter-spacing: 0.02em;
+}
+
+.share-url-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 280px;
+}
+
+.share-modal-foot {
+  padding: 0 20px 20px;
+  border-top: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+.share-modal-foot button {
+  width: 100%;
+  justify-content: center;
+}
+
+/* Search Modal */
+.search-input-wrap {
+  padding: 8px 12px;
+  margin: 12px;
+  border: 1px solid var(--hairline);
+  background: var(--surface-muted);
+}
+
+.search-results {
+  padding: 0 12px 12px;
+}
+
+.search-item {
+  padding: 10px 14px;
+  text-align: left;
+  border-radius: 14px;
+}
+
+/* Lightbox Darkroom & White Gallery Wall Parity */
+.lightbox-bar {
+  padding-top: max(12px, env(safe-area-inset-top));
+  transition: background-color 0.28s ease, border-color 0.28s ease;
+}
+
+.lightbox-img {
+  border-radius: var(--ui-inner);
+}
+
+.lightbox-nav-btn:focus-visible,
+.lightbox-ctrl-btn:focus-visible {
+  outline: 2px solid #f5f5f7;
+  outline-offset: 2px;
+}
+
+#lightboxModal.wall-light {
+  background: rgba(245, 245, 247, 0.96);
+}
+
+#lightboxModal.wall-light .lightbox-shell {
+  color: #1d1d1f;
+}
+
+#lightboxModal.wall-light .lightbox-bar,
+#lightboxModal.wall-light .lightbox-foot {
+  background: rgba(255, 255, 255, 0.86);
+  border-color: rgba(29, 29, 31, 0.10);
+}
+
+#lightboxModal.wall-light .lightbox-ctrl-btn {
+  color: #1d1d1f;
+  background: rgba(29, 29, 31, 0.06);
+  border-color: rgba(29, 29, 31, 0.12);
+}
+
+#lightboxModal.wall-light .lightbox-ctrl-btn:hover {
+  background: rgba(29, 29, 31, 0.12);
+}
+
+#lightboxModal.wall-light .lightbox-nav-btn {
+  background: rgba(255, 255, 255, 0.9);
+  color: #1d1d1f;
+  border-color: rgba(29, 29, 31, 0.14);
+}
+
+#lightboxModal.wall-light .lightbox-caption {
+  color: #1d1d1f;
+}
+
+#lightboxModal.wall-light .lightbox-meta {
+  color: #6e6e73;
+}
+
+#lightboxModal.wall-light .lightbox-img {
+  box-shadow: 0 22px 54px -22px rgba(29, 29, 31, 0.28);
+}
+
+.modal-foot .btn-primary,
+.modal-foot .btn-ghost,
+.modal-foot .btn-muted {
+  min-height: var(--ui-target);
+}
+
+/* ==================== 10. 3D EXPLORE DIALOG PARITY ==================== */
+.explore-canvas {
+  border-radius: var(--ui-inner);
+}
+
+.explore-controls {
+  display: grid;
+  grid-template-columns: minmax(180px, auto) minmax(0, 1fr);
+  grid-template-areas: "point actions" "hint hint";
+  align-items: center;
+  gap: 9px 14px;
+}
+
+.explore-controls #explorePointLabel {
+  grid-area: point;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.explore-controls .explore-actions {
+  grid-area: actions;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.explore-controls > p {
+  grid-area: hint;
+  margin: 0;
+}
+
+.explore-actions button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+}
+
+.explore-actions button[aria-pressed="true"] {
+  border-color: var(--accent-bg);
+}
+
+.explore-actions button[data-explore-action="reset"] {
+  padding-inline: 14px;
+}
+
+.explore-dialog button:is(:active, .is-pressed):not(.explore-pin) {
+  transform: scale(0.97);
+}
+
+.explore-pin:active {
+  transform: translate(-50%, -50%) scale(0.97) !important;
+}
+
+@media (max-width: 900px) {
+  .explore-controls {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "point" "actions" "hint";
+  }
+  .explore-controls .explore-actions {
+    justify-content: flex-start;
+  }
+}
+
+/* ==================== 11. MOBILE DOCK & COMPACT RESPONSIVE REFINEMENT ==================== */
+@media (max-width: 767px) {
+  :root {
+    --ui-section-gap: 28px;
+  }
+  .hero-title {
+    font-size: clamp(30px, 8vw, 38px);
+  }
+  .hero-title-place {
+    font-size: 0.52em;
+    margin-top: 5px;
+  }
+  .hero-subtitle {
+    font-size: 16.5px;
+  }
+  .header-actions .icon-btn,
+  .header-actions .share-pill-btn {
+    width: var(--ui-target);
+    height: var(--ui-target);
+  }
+  #mobileDock {
+    background: var(--dock-bg);
+    padding-bottom: calc(7px + var(--k-safe-bottom, env(safe-area-inset-bottom, 0px)));
+  }
+  #mobileDock .seg-btn {
+    min-width: var(--ui-target);
+    min-height: 60px;
+  }
+  #mobileDock .seg-btn:active .dock-icon,
+  #mobileDock .seg-btn.is-map:active .dock-icon {
+    transform: translateY(1px) scale(0.94);
+    transition-duration: var(--ui-press-time);
+  }
+  #mobileDock .seg-btn.is-map .dock-icon {
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24);
+  }
+  #mobileDock .seg-btn.is-map.active .dock-icon {
+    box-shadow: 0 0 0 2px var(--ink), 0 8px 22px rgba(0, 0, 0, 0.28);
+  }
+  .masterplan-stage,
+  .anchor-card {
+    padding: 14px;
+  }
+  .masterplan-toolbar > div:last-child {
+    width: 100%;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px !important;
+  }
+  .masterplan-toolbar > div:last-child #openExploreBtn {
+    grid-column: 1 / -1;
+    order: -1;
+  }
+  .masterplan-toolbar > div:last-child button {
+    width: 100%;
+    padding-inline: 10px;
+    font-size: 12.5px;
+  }
+  .diagram-body {
+    padding: 14px 16px;
+  }
+  .node-card-title,
+  .diagram-title,
+  .board-title {
+    font-size: 16px;
+  }
+  .explore-actions button:last-child {
+    padding-inline: 12px;
+  }
+  .stage-arrow {
+    width: 28px;
+    height: 28px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 375px) {
+  .site-header-inner {
+    padding-inline: 10px;
+    gap: 6px;
+  }
+  .header-actions {
+    gap: 4px;
+  }
+  .explore-controls .explore-actions {
+    gap: 6px;
+  }
+}
+
+/* ==================== 12. REDUCED MOTION PARITY ==================== */
+@media (prefers-reduced-motion: reduce) {
+  .view-pane,
+  .mp-pin,
+  .editorial-disclosure > summary::after,
+  .polish-context summary::before {
+    animation: none !important;
+    transition: none !important;
+  }
+  :is(.btn-primary, .btn-ghost, .btn-muted, .filter-pill, .share-pill-btn, .icon-btn, .lightbox-ctrl-btn, .search-item, .explore-close, .explore-actions button):is(:active, .is-pressed) {
+    transform: none !important;
+  }
+  .explore-dialog button:is(:active, .is-pressed):not(.explore-pin) {
+    transform: none !important;
+  }
+  .explore-dialog .explore-pin {
+    transform: translate(-50%, -50%) !important;
+  }
+  #mobileDock .seg-btn .dock-icon {
+    transition: none !important;
+    transform: none !important;
+  }
+  .lightbox-nav-btn:is(:active, .is-pressed) {
+    transform: translateY(-50%) !important;
+  }
+}
+
+html[data-motion="reduce"] .view-pane,
+html[data-motion="reduce"] .mp-pin,
+html[data-motion="reduce"] .editorial-disclosure > summary::after,
+html[data-motion="reduce"] .polish-context summary::before {
+  animation: none !important;
+  transition: none !important;
+}
+
+html[data-motion="reduce"] :is(.btn-primary, .btn-ghost, .btn-muted, .filter-pill, .share-pill-btn, .icon-btn, .lightbox-ctrl-btn, .search-item, .explore-close, .explore-actions button):is(:active, .is-pressed) {
+  transform: none !important;
+}
+
+html[data-motion="reduce"] .explore-dialog button:is(:active, .is-pressed):not(.explore-pin) {
+  transform: none !important;
+}
+
+html[data-motion="reduce"] .explore-dialog .explore-pin {
+  transform: translate(-50%, -50%) !important;
+}
+
+html[data-motion="reduce"] #mobileDock .seg-btn .dock-icon {
+  transition: none !important;
+  transform: none !important;
+}
+
+html[data-motion="reduce"] .lightbox-nav-btn:is(:active, .is-pressed) {
+  transform: translateY(-50%) !important;
+}
+
+@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+  .lightbox-nav-btn:is(:active, .is-pressed) {
+    transform: none !important;
+  }
+}
+
+@media (max-width: 767px) {
+  html[data-motion="reduce"] .lightbox-nav-btn:is(:active, .is-pressed) {
+    transform: none !important;
+  }
+}

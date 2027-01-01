@@ -25,30 +25,33 @@
     })();
   </script>
   <link rel="stylesheet" href="./styles/site.css?v=2">
-  <link rel="stylesheet" href="./styles/site-polish.css?v=r219view">
+  <link rel="stylesheet" href="./styles/site-polish.css?v=20270101-k3">
   <link rel="stylesheet" href="./styles/portfolio-language.css?v=r237reed">
   <link rel="stylesheet" href="./styles/image-queue.css?v=r208">
   <link rel="stylesheet" href="./styles/explore.css?v=r240fit">
   <link rel="stylesheet" href="/styles/k-system.css?v=20270101-r1">
-  <link rel="stylesheet" href="./styles/k-site-ui.css?v=r244dock">
+  <link rel="stylesheet" href="./styles/k-site-ui.css?v=20270101-k3">
   <script type="importmap">{"imports":{"three":"./explore/vendor/three/build/three.module.min.js","three/addons/":"./explore/vendor/three/examples/jsm/"}}</script>
 </head>
-<body>
+<body class="k-site">
+  <div id="scrollProgressBar" aria-hidden="true"></div>
+  <div class="ambient-canvas" aria-hidden="true"></div>
+
   <!-- Sticky Apple Glass Header -->
   <header class="glass-header">
     <div class="site-header-inner">
-      <a id="brandLink" class="brand-link pressable" href="https://liuzkk1219-ctrl.github.io/?project=xiangshan-park-for-one#gallery" title="返回 K · 作品集（02 一席之地）" aria-label="返回 K 作品集并选中 02 一席之地">
+      <a id="brandLink" class="brand-link pressable" href="https://liuzkk1219-ctrl.github.io/?project=xiangshan-park-for-one#gallery" data-nav-leave="1" title="返回 K · 作品集（02 一席之地）" aria-label="返回 K 作品集并选中 02 一席之地">
         <span class="app-logo-mark">
-          <img src="./assets/logo-k.svg" alt="K Logo" width="34" height="34">
+          <img src="./assets/logo-k.svg" alt="K Logo" width="36" height="36">
         </span>
         <span class="brand-meta">
           <span class="brand-title font-display">一席之地 · 香山湿地公园</span>
-          <span class="brand-sub font-mono-num">A Park for One · LSA23007</span>
+          <span class="brand-sub font-mono-num">02 · A Park for One</span>
         </span>
       </a>
 
       <!-- Desktop Segmented Navigation -->
-      <nav id="desktopSegWrap" class="seg-wrap" aria-label="主导航">
+      <nav id="desktopSegWrap" class="seg-wrap has-slider" aria-label="主导航">
         <span id="desktopSegSlider" class="seg-slider" aria-hidden="true"></span>
         <button type="button" class="seg-btn active" data-view="overview">概览</button>
         <button type="button" class="seg-btn" data-view="anchors">四核</button>
@@ -57,31 +60,24 @@
         <button type="button" class="seg-btn" data-view="boards">展板</button>
       </nav>
 
-      <!-- Header Utility Actions -->
+      <!-- Header Utility Actions (Unified with K Portfolio & Linjianyi) -->
       <div class="header-actions">
-        <button id="openSearchBtn" type="button" class="icon-btn pressable" aria-label="站内检索" title="站内检索 (/)">
+        <button id="themeToggleBtn" type="button" data-magnet class="icon-btn pressable" aria-label="切换明暗展厅模式" title="切换明暗展厅模式">
+          <svg class="theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20.2 14.4A8.2 8.2 0 1 1 9.6 3.8a6.4 6.4 0 0 0 10.6 10.6Z"></path>
+          </svg>
+          <svg class="theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.5"></circle>
+            <path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"></path>
+          </svg>
+        </button>
+        <button id="openSearchBtn" type="button" data-magnet class="icon-btn pressable" aria-label="站内检索" title="站内检索 (⌘K / /)">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="11" cy="11" r="7"></circle>
             <line x1="20" y1="20" x2="16.65" y2="16.65"></line>
           </svg>
         </button>
-        <button id="themeToggleBtn" type="button" class="icon-btn pressable" aria-label="切换明暗展厅模式" title="切换明暗展厅模式">
-          <svg class="theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-          </svg>
-          <svg class="theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="12" cy="12" r="4"></circle>
-            <line x1="12" y1="2" x2="12" y2="5"></line>
-            <line x1="12" y1="19" x2="12" y2="22"></line>
-            <line x1="4.93" y1="4.93" x2="7.05" y2="7.05"></line>
-            <line x1="16.95" y1="16.95" x2="19.07" y2="19.07"></line>
-            <line x1="2" y1="12" x2="5" y2="12"></line>
-            <line x1="19" y1="12" x2="22" y2="12"></line>
-            <line x1="4.93" y1="19.07" x2="7.05" y2="16.95"></line>
-            <line x1="16.95" y1="7.05" x2="19.07" y2="4.93"></line>
-          </svg>
-        </button>
-        <button id="shareBtn" type="button" class="share-pill-btn pressable" aria-label="分享邀请卡" title="分享邀请卡">
+        <button id="shareBtn" type="button" data-magnet class="icon-btn share-pill-btn pressable" aria-label="分享邀请卡" title="分享邀请卡">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"></path>
             <polyline points="16 6 12 2 8 6"></polyline>
@@ -89,11 +85,15 @@
           </svg>
           <span class="share-btn-label">分享</span>
         </button>
+        <a id="headerPortfolioLink" class="header-portfolio-pill btn-primary pressable" data-magnet data-nav-leave="1" href="https://liuzkk1219-ctrl.github.io/?project=xiangshan-park-for-one#gallery" aria-label="返回作品集集合页">
+          <span>作品集</span>
+          <span class="portfolio-pill-arrow" aria-hidden="true">↗</span>
+        </a>
       </div>
     </div>
   </header>
 
-  <!-- Main 5-Pane Persistent GPU Cross-Glide Stage -->
+  <!-- Main 5-Pane Persistent GPU Stage -->
   <main class="site-main">
     <div id="viewStage">
       <section id="pane-overview" class="view-pane is-active" data-pane="overview" aria-label="项目概览"></section>
@@ -107,7 +107,7 @@
   <!-- Minimal Desktop Footer -->
   <footer class="site-footer surface-footer">
     <div class="site-footer-inner">
-      <a class="footer-back-link pressable" href="https://liuzkk1219-ctrl.github.io/?project=xiangshan-park-for-one#gallery">
+      <a class="footer-back-link pressable" data-nav-leave="1" href="https://liuzkk1219-ctrl.github.io/?project=xiangshan-park-for-one#gallery">
         <span aria-hidden="true">←</span>
         <span>返回 K · 作品集 / 02 一席之地</span>
       </a>
@@ -147,30 +147,36 @@
           <line x1="20" y1="20" x2="16.65" y2="16.65"></line>
         </svg>
         <input id="searchInput" class="search-input" type="search" placeholder="搜索节点、锚点、分析图、标高或策略关键词…" autocomplete="off">
-        <button id="closeSearchBtn" type="button" class="btn-muted pressable">关闭</button>
+        <button id="closeSearchBtn" type="button" class="btn-muted pressable">ESC</button>
       </div>
       <div id="searchResults" class="search-results"></div>
     </div>
   </div>
 
-  <!-- Share Invitation Folio Modal -->
+  <!-- Share Invitation Folio Modal (Unified with K Portfolio Apple Folio) -->
   <div id="shareModal" class="modal-backdrop is-closed" role="dialog" aria-modal="true" aria-label="分享邀请卡" aria-hidden="true">
-    <div class="modal-box modal-sm">
-      <div class="modal-head">
-        <h2 class="modal-title font-display">分享展厅邀请卡</h2>
-        <button id="closeShareBtn" type="button" class="icon-btn pressable" aria-label="关闭分享窗口">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
-        </button>
+    <div class="modal-box modal-sm share-modal-box">
+      <div class="modal-head share-modal-head">
+        <h2 class="modal-title font-display">展厅邀请卡</h2>
+        <div class="share-head-tools">
+          <div class="seg-wrap share-stock-seg" role="tablist" aria-label="卡片质感">
+            <button type="button" data-card-theme="light" class="share-theme-btn seg-btn active" role="tab" aria-selected="true">陶瓷白</button>
+            <button type="button" data-card-theme="dark" class="share-theme-btn seg-btn" role="tab" aria-selected="false">深空黑</button>
+          </div>
+          <button id="closeShareBtn" type="button" class="icon-btn pressable" aria-label="关闭分享窗口">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
       </div>
-      <div class="modal-body">
+      <div class="modal-body share-modal-body">
         <div id="shareFolio" class="apple-folio stock-light is-open" role="button" tabindex="0" aria-label="折叠或展开邀请卡">
           <div class="folio-cover">
-            <img src="./assets/logo-k.svg" alt="K Emblem" width="36" height="36" style="border-radius:9px;">
+            <img src="./assets/logo-k.svg" alt="K Emblem" width="40" height="40" class="folio-emblem">
             <div class="folio-etched-name font-display">一席之地</div>
-            <div class="folio-sub">香山湿地公园 · A Park for One</div>
+            <div class="folio-sub font-mono-num">A PARK FOR ONE · LSA23007</div>
             <span class="folio-chevron" aria-hidden="true">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="6 9 12 15 18 9"></polyline>
@@ -181,6 +187,7 @@
             <div class="folio-fold-inner">
               <div class="folio-hinge-line"></div>
               <div class="folio-qr-body">
+                <div class="folio-tagline">香山湿地公园 · 一个人，也有地方坐</div>
                 <div id="shareQrBox" class="share-qr-box" aria-label="展厅链接二维码"></div>
                 <div id="shareUrlText" class="share-url-text font-mono-num"></div>
               </div>
@@ -188,21 +195,22 @@
           </div>
         </div>
       </div>
-      <div class="modal-foot">
-        <button id="downloadQrBtn" type="button" class="btn-ghost pressable">保存二维码</button>
-        <button id="copyUrlBtn" type="button" class="btn-primary pressable" data-magnet>复制链接</button>
+      <div class="modal-foot share-modal-foot">
+        <button id="copyUrlBtn" type="button" class="btn-primary pressable" data-magnet>复制展厅链接</button>
+        <button id="downloadQrBtn" type="button" class="btn-muted pressable">保存二维码 PNG</button>
       </div>
     </div>
   </div>
 
-  <!-- Darkroom Gallery Wall Lightbox Modal -->
+  <!-- Darkroom / Gallery Wall Lightbox Modal -->
   <div id="lightboxModal" class="modal-backdrop lightbox-backdrop is-closed" role="dialog" aria-modal="true" aria-label="暗房大图查看器" aria-hidden="true">
     <div class="lightbox-shell">
       <div class="lightbox-bar">
         <div id="lbTitle" class="font-display" style="font-size:15px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></div>
         <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+          <button id="lbWallToggleBtn" type="button" class="lightbox-ctrl-btn pressable" aria-pressed="false" title="切换白墙 / 暗房展墙">白墙</button>
           <button id="lbZoomBtn" type="button" class="lightbox-ctrl-btn pressable">放大 / 还原</button>
-          <button id="lbCloseBtn" type="button" class="lightbox-ctrl-btn pressable">关闭 Esc</button>
+          <button id="lbCloseBtn" type="button" class="lightbox-ctrl-btn pressable">关闭</button>
         </div>
       </div>
       <div class="lightbox-stage">
@@ -247,11 +255,11 @@
   <!-- Scripts -->
   <script src="./data/xiangshan.data.js?v=2"></script>
   <script src="./js/qr-mini.js?v=2"></script>
-  <script src="./js/motion-bits.js?v=r193ui"></script>
+  <script src="./js/motion-bits.js?v=20270101-k3"></script>
   <script src="./data/masterplan-display.data.js?v=r193"></script>
   <script src="./js/image-queue.js?v=r236eco"></script>
-  <script src="./js/app.js?v=r236eco"></script>
-  <script src="./js/site-polish.js?v=r236eco"></script>
+  <script src="./js/app.js?v=20270101-k3"></script>
+  <script src="./js/site-polish.js?v=20270101-k3"></script>
   <dialog id="exploreDialog" class="explore-dialog" aria-labelledby="exploreTitle">
     <header class="explore-head"><div><span class="explore-kicker">空间模型 · 交互导览</span><h2 id="exploreTitle">探索一席之地 · 轻量沙盘</h2></div><button type="button" id="exploreClose" class="explore-close" aria-label="关闭三维探索"><svg class="k-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header>
     <p id="exploreStatus" role="status" aria-live="polite">准备加载轻量模型…</p>

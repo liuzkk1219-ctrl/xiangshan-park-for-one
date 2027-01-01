@@ -912,17 +912,27 @@
   function switchView(nextView, opts) {
     const options = opts || {};
     if (!VIEWS.includes(nextView)) nextView = "overview";
+    const prevIdx = VIEWS.indexOf(state.view);
     const nextIdx = VIEWS.indexOf(nextView);
+    const dirClass = options.instant || nextIdx === prevIdx ? "" : (nextIdx > prevIdx ? "is-enter-right" : "is-enter-left");
     state.view = nextView;
 
     VIEWS.forEach((v, idx) => {
       const pane = qs("#pane-" + v);
       if (!pane) return;
+      pane.classList.remove("is-active", "is-left", "is-right", "is-enter-left", "is-enter-right");
       if (options.instant) pane.classList.add("is-no-transition");
-      pane.classList.remove("is-active", "is-left", "is-right");
-      if (idx === nextIdx) pane.classList.add("is-active");
-      else if (idx < nextIdx) pane.classList.add("is-left");
-      else pane.classList.add("is-right");
+      if (idx === nextIdx) {
+        pane.classList.add("is-active");
+        if (dirClass) {
+          void pane.offsetWidth;
+          pane.classList.add(dirClass);
+        }
+      } else if (idx < nextIdx) {
+        pane.classList.add("is-left");
+      } else {
+        pane.classList.add("is-right");
+      }
       if (options.instant) {
         void pane.offsetWidth;
         pane.classList.remove("is-no-transition");
@@ -931,16 +941,35 @@
 
     syncAllSliders(Boolean(options.instant));
     if (nextView === "nodes") ensureMapLoaded();
-    if (!options.deferImages) window.XiangshanImages.activateScope(qs("#pane-" + nextView));
+    const activePane = qs("#pane-" + nextView);
+    if (!options.deferImages) window.XiangshanImages.activateScope(activePane);
+    if (window.MotionBits && activePane) {
+      if (typeof window.MotionBits.bindSpotlight === "function") window.MotionBits.bindSpotlight(activePane);
+      if (typeof window.MotionBits.bindMagnet === "function") window.MotionBits.bindMagnet(activePane);
+    }
     document.dispatchEvent(new CustomEvent("xiangshan:viewchange", { detail: { view: nextView } }));
     if (!options.skipHash) pushRoute(nextView);
 
-    if (!options.keepScroll && window.scrollY > 120) {
-      window.scrollTo({ top: 0, behavior: options.instant || document.documentElement.dataset.motion === "reduce" || window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    if (!options.keepScroll && window.scrollY > 40) {
+      window.scrollTo({ top: 0, behavior: "auto" });
     }
   }
 
   // ==================== THEME TOGGLE ====================
+  function syncShareStockUI(stock) {
+    const isDark = stock === "dark";
+    const folio = qs("#shareFolio");
+    if (folio) {
+      folio.classList.toggle("stock-dark", isDark);
+      folio.classList.toggle("stock-light", !isDark);
+    }
+    qsa(".share-theme-btn[data-card-theme]").forEach((btn) => {
+      const act = btn.dataset.cardTheme === (isDark ? "dark" : "light");
+      btn.classList.toggle("active", act);
+      btn.setAttribute("aria-selected", String(act));
+    });
+  }
+
   function applyTheme(theme) {
     const isDark = theme === "dark";
     if (isDark) {
@@ -955,11 +984,7 @@
       btn.setAttribute("aria-pressed", isDark ? "true" : "false");
       btn.title = isDark ? "切换亮色展厅" : "切换暗房展厅";
     }
-    const folio = qs("#shareFolio");
-    if (folio) {
-      folio.classList.toggle("stock-dark", isDark);
-      folio.classList.toggle("stock-light", !isDark);
-    }
+    syncShareStockUI(isDark ? "dark" : "light");
     try {
       localStorage.setItem("k_gallery_theme", isDark ? "dark" : "light");
     } catch (_) {}
@@ -1438,11 +1463,55 @@
     const lbPrev = qs("#lbPrevBtn");
     const lbNext = qs("#lbNextBtn");
     const lbZoom = qs("#lbZoomBtn");
+    const lbWall = qs("#lbWallToggleBtn");
     const lbImg = qs("#lbImg");
+    const lbModal = qs("#lightboxModal");
     if (lbPrev) lbPrev.addEventListener("click", () => stepLightbox(-1));
     if (lbNext) lbNext.addEventListener("click", () => stepLightbox(1));
     if (lbZoom) lbZoom.addEventListener("click", toggleLightboxZoom);
     if (lbImg) lbImg.addEventListener("click", toggleLightboxZoom);
+    if (lbWall && lbModal) {
+      lbWall.addEventListener("click", () => {
+        const isLight = lbModal.classList.toggle("wall-light");
+        lbWall.setAttribute("aria-pressed", String(isLight));
+        lbWall.textContent = isLight ? "暗房" : "白墙";
+      });
+    }
+
+    // Share Folio light/dark paper stock switcher
+    qsa(".share-theme-btn[data-card-theme]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        syncShareStockUI(btn.dataset.cardTheme);
+      });
+    });
+
+    // Interactive 4-stage gradient cards (Linjianyi obsidian active-tile parity)
+    const setActiveStageCard = (card) => {
+      if (!card) return;
+      const track = card.closest(".gradient-track");
+      if (!track) return;
+      qsa(".gradient-stage", track).forEach((el) => el.classList.toggle("is-active", el === card));
+    };
+    document.addEventListener("pointerenter", (e) => {
+      if (e.pointerType === "touch") return;
+      const card = e.target && e.target.closest ? e.target.closest(".gradient-stage") : null;
+      if (card) setActiveStageCard(card);
+    }, true);
+    document.addEventListener("focusin", (e) => {
+      const card = e.target && e.target.closest ? e.target.closest(".gradient-stage") : null;
+      if (card) setActiveStageCard(card);
+    });
+
+    // Smooth cross-site navigation glide back to K Portfolio
+    document.addEventListener("click", (e) => {
+      const link = e.target && e.target.closest ? e.target.closest('a[data-nav-leave="1"]') : null;
+      if (!link || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      const reduce = document.documentElement.dataset.motion === "reduce" || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+      if (reduce) return;
+      e.preventDefault();
+      document.body.classList.add("is-leaving");
+      setTimeout(() => { window.location.href = link.href; }, 140);
+    });
 
     // Search input
     const searchInput = qs("#searchInput");
@@ -1498,6 +1567,7 @@
 
       const jumpStageBtn = target.closest("[data-jump-stage]");
       if (jumpStageBtn) {
+        setActiveStageCard(jumpStageBtn);
         const nid = jumpStageBtn.dataset.jumpStage;
         switchView("nodes", { skipHash: true });
         setActiveNode(nid, false);
@@ -1599,12 +1669,12 @@
         return;
       }
 
-      const lbModal = qs("#lightboxModal");
-      const lbOpen = lbModal && !lbModal.classList.contains("is-closed");
+      const lbModalEl = qs("#lightboxModal");
+      const lbOpen = lbModalEl && !lbModalEl.classList.contains("is-closed");
       if (lbOpen) {
         if (key === "Escape") {
           e.preventDefault();
-          closeModalEl(lbModal);
+          closeModalEl(lbModalEl);
         } else if (key === "ArrowLeft") {
           e.preventDefault();
           stepLightbox(-1);
@@ -1626,7 +1696,7 @@
     // The accessible native selector updates the same node state and route as a map pin.
     document.addEventListener("change", (e) => { if (e.target && e.target.id === "polishNodePicker" && getNodeById(e.target.value)) setActiveNode(e.target.value, false); });
 
-    // Hash routing & slider resize sync
+    // Hash routing, bfcache pageshow & slider resize sync
     function restoreRoute(routeState) {
       const dest = parseRouteHash();
       const changed = dest.view !== state.view || (dest.node && dest.node !== state.activeNodeId);
@@ -1638,6 +1708,10 @@
     }
     window.addEventListener("popstate", e => restoreRoute(e.state));
     window.addEventListener("hashchange", () => restoreRoute(history.state));
+    window.addEventListener("pageshow", () => {
+      document.body.classList.remove("is-leaving");
+      requestAnimationFrame(() => syncAllSliders(true));
+    });
 
     window.addEventListener("resize", () => {
       requestAnimationFrame(() => syncAllSliders(true));
@@ -1674,6 +1748,9 @@
       }
       if (typeof window.MotionBits.initClickSpark === "function") {
         window.MotionBits.initClickSpark();
+      }
+      if (typeof window.MotionBits.initScrollProgress === "function") {
+        window.MotionBits.initScrollProgress();
       }
     }
   }

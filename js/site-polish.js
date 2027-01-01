@@ -54,10 +54,22 @@
     lead.textContent = '在公共空间中，自由选择与他人、与水的距离。';
     const nodes = $('[data-go-view="nodes"]', actions), anchors = $('[data-go-view="anchors"]', actions), boards = $('[data-go-view="boards"]', actions);
     const explore = e('button','btn-primary pressable','探索三维模型');
-    explore.type='button'; explore.id='overviewExploreBtn'; actions.prepend(explore);
+    explore.type='button'; explore.id='overviewExploreBtn'; explore.setAttribute('data-magnet',''); actions.prepend(explore);
     if (nodes) {
       nodes.classList.remove('btn-primary','btn-muted'); nodes.classList.add('btn-ghost');
-      nodes.removeAttribute('data-magnet'); nodes.textContent = '游览总平十景';
+      nodes.setAttribute('data-magnet',''); nodes.textContent = '游览总平十景';
+    }
+    const heroTitle = $('.hero-title', hero);
+    if (heroTitle && !heroTitle.querySelector('[data-split]')) {
+      const place = $('.hero-title-place', heroTitle);
+      const firstNode = heroTitle.firstChild;
+      if (firstNode && firstNode.nodeType === 3 && firstNode.textContent.trim()) {
+        const span = e('span', 'hero-title-main', firstNode.textContent.trim());
+        span.setAttribute('data-split', '');
+        span.setAttribute('data-split-step', '34');
+        firstNode.replaceWith(span);
+        if (place) span.after(document.createTextNode(' '));
+      }
     }
     const details = e('details', 'polish-context'); details.append(e('summary', '', '场地背景与设计说明'));
     details.append(e('p', '', originalTagline), e('p', '', originalLead));
@@ -84,6 +96,13 @@
       if(desc){body.append(desc.cloneNode(true));desc.textContent='四种停留方式，沿途自主选择。';}
       const heading=$('.section-eyebrow',head);if(heading) heading.textContent='FOUR SPATIAL GRADIENTS';
       $$('.gradient-stage',story).forEach((stage,i)=>{
+        if (i === 0) stage.classList.add('is-active');
+        const top = $('.gradient-stage-top', stage);
+        if (top && !$('.stage-arrow', top)) {
+          const arrow = e('span', 'stage-arrow', '↗');
+          arrow.setAttribute('aria-hidden', 'true');
+          top.append(arrow);
+        }
         const summary=$('.gradient-stage-desc',stage);
         if(!summary)return;
         const item=e('div','editorial-evidence-item');
@@ -292,6 +311,10 @@
     // A visible in-page setting on overview as well as footer, without crowding mobile header.
     const details=$('.polish-context');if(details&&!details.querySelector('[data-polish-motion-toggle]'))details.append(e('p','', '阅读设置：'),motionButton());
     applyMotion();
+    if (window.MotionBits) {
+      if (typeof window.MotionBits.hydrate === 'function') window.MotionBits.hydrate(document);
+      if (typeof window.MotionBits.initScrollProgress === 'function') window.MotionBits.initScrollProgress();
+    }
   }
   function syncThemeChrome(){ const meta=$('meta[name="theme-color"]');if(meta)meta.content=root.dataset.theme==='dark'?'#000000':'#f5f5f7'; }
   new MutationObserver(syncThemeChrome).observe(root,{attributes:true,attributeFilter:['data-theme']});

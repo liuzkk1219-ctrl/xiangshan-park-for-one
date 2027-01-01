@@ -56,7 +56,7 @@
   function runDecrypt(el, targetText) {
     const finalStr = targetText != null ? String(targetText) : (el.dataset.decryptText || el.textContent || "");
     el.dataset.decryptText = finalStr;
-    if (reducedMotion() || !finalStr || !el.hasAttribute("data-decrypt-opt-in")) {
+    if (reducedMotion() || !finalStr) {
       el.textContent = finalStr;
       return;
     }
@@ -146,13 +146,13 @@
   // ==================== 4. CLICK SPARK (O(1) Zero-Reflow Architectural Ticks) ====================
   let sparkInited = false;
   function initClickSpark() {
-    if (sparkInited || reducedMotion() || !hasFinePointer()) return;
+    if (sparkInited || reducedMotion()) return;
     sparkInited = true;
 
     const canvas = document.createElement("canvas");
     canvas.id = "mbClickSparkCanvas";
     canvas.setAttribute("aria-hidden", "true");
-    canvas.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:95;";
+    canvas.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:98;";
     document.body.appendChild(canvas);
 
     const ctx = canvas.getContext("2d");
@@ -173,7 +173,7 @@
       if (target && target.closest) {
         if (target.closest(".id-card-back, .stock-light, #lightboxModal.wall-light")) return false;
         if (target.closest(".id-card-front, .stock-dark, #lightboxModal")) return true;
-        if (target.closest(".btn-primary")) return document.documentElement.dataset.theme !== "dark";
+        if (target.closest(".gradient-stage.is-active, .btn-primary")) return document.documentElement.dataset.theme !== "dark";
       }
       return document.documentElement.dataset.theme === "dark";
     }
@@ -233,14 +233,74 @@
     }, { passive: true });
   }
 
-  // ==================== 5. GALLERY LIGHT / DARK WALL THEME ====================
+  // ==================== 5. CURSOR SPOTLIGHT SHEEN (LINJIANYI PARITY) ====================
+  function bindSpotlight(root) {
+    if (!hasFinePointer() || reducedMotion()) return;
+    const scope = root || document;
+    const cards = scope.querySelectorAll(".gradient-stage, .anchor-card, .node-card, .diagram-card, .metric-card, .masterplan-stage, .elevation-bar-list");
+    cards.forEach((card) => {
+      if (card.dataset.spotlightBound === "1") return;
+      card.dataset.spotlightBound = "1";
+      let rect = null;
+      let raf = null;
+      let px = "50%", py = "50%";
+      card.addEventListener("pointerenter", () => { rect = card.getBoundingClientRect(); }, { passive: true });
+      card.addEventListener("pointermove", (e) => {
+        if (reducedMotion()) return;
+        if (!rect) rect = card.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        px = `${(e.clientX - rect.left).toFixed(1)}px`;
+        py = `${(e.clientY - rect.top).toFixed(1)}px`;
+        if (!raf) {
+          raf = requestAnimationFrame(() => {
+            raf = null;
+            card.style.setProperty("--mx", px);
+            card.style.setProperty("--my", py);
+          });
+        }
+      }, { passive: true });
+      card.addEventListener("pointerleave", () => {
+        rect = null;
+        if (raf) { cancelAnimationFrame(raf); raf = null; }
+      }, { passive: true });
+    });
+  }
+
+  // ==================== 6. READING PROGRESS HAIRLINE (LINJIANYI PARITY) ====================
+  let scrollInited = false;
+  function initScrollProgress() {
+    if (scrollInited) return;
+    const bar = document.getElementById("scrollProgressBar");
+    if (!bar) return;
+    scrollInited = true;
+    let raf = null;
+    function sync() {
+      raf = null;
+      const doc = document.documentElement;
+      const max = Math.max(1, doc.scrollHeight - window.innerHeight);
+      const pct = Math.max(0, Math.min(1, window.scrollY / max));
+      bar.style.transform = `scaleX(${pct.toFixed(4)})`;
+    }
+    window.addEventListener("scroll", () => {
+      if (!raf) raf = requestAnimationFrame(sync);
+    }, { passive: true });
+    window.addEventListener("resize", () => {
+      if (!raf) raf = requestAnimationFrame(sync);
+    }, { passive: true });
+    document.addEventListener("xiangshan:viewchange", () => {
+      requestAnimationFrame(sync);
+    });
+    sync();
+  }
+
+  // ==================== 7. GALLERY LIGHT / DARK WALL THEME ====================
   const THEME_KEY = "k_gallery_theme";
 
   function applyTheme(theme) {
     const isDark = theme === "dark";
     document.documentElement.dataset.theme = isDark ? "dark" : "light";
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", isDark ? "#0b0b0d" : "#f5f5f7");
+    if (meta) meta.setAttribute("content", isDark ? "#000000" : "#f5f5f7");
     try { localStorage.setItem(THEME_KEY, isDark ? "dark" : "light"); } catch (_) {}
   }
 
@@ -277,6 +337,7 @@
     splitText(root);
     decryptText(root);
     bindMagnet(root);
+    bindSpotlight(root);
   }
 
   window.MotionBits = {
@@ -284,7 +345,9 @@
     decryptText,
     runDecrypt,
     bindMagnet,
+    bindSpotlight,
     initClickSpark,
+    initScrollProgress,
     initThemeToggle,
     applyTheme,
     hydrate
