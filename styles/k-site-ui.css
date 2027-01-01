@@ -135,16 +135,27 @@ html[data-theme="dark"] .ambient-canvas {
 }
 
 .header-actions {
-  gap: 8px;
+  gap: 4px;
 }
 
 .header-actions .icon-btn,
 .header-actions .share-pill-btn {
-  min-height: var(--ui-target);
-  min-width: var(--ui-target);
-  width: var(--ui-target);
-  height: var(--ui-target);
+  min-height: 38px;
+  min-width: 38px;
+  width: 38px;
+  height: 38px;
   padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  color: var(--ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .header-actions .icon-btn:hover,
+  .header-actions .share-pill-btn:hover {
+    background: var(--surface-muted);
+  }
 }
 
 .header-actions .share-btn-label {
@@ -156,10 +167,11 @@ html[data-theme="dark"] .ambient-canvas {
   align-items: center;
   justify-content: center;
   gap: 5px;
-  min-height: var(--ui-target);
-  padding: 0 16px;
+  min-height: 38px;
+  padding: 0 15px;
+  margin-left: 4px;
   border-radius: var(--ui-pill);
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -185,7 +197,7 @@ html[data-theme="dark"] .ambient-canvas {
   height: 18px;
   stroke: currentColor;
   fill: none;
-  stroke-width: 1.75;
+  stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
   flex: 0 0 auto;
@@ -194,16 +206,6 @@ html[data-theme="dark"] .ambient-canvas {
 @media (max-width: 1023px) {
   .header-portfolio-pill {
     display: none;
-  }
-}
-
-@media (min-width: 768px) and (max-width: 1023px) {
-  .header-actions .share-pill-btn {
-    width: auto;
-    padding: 0 14px;
-  }
-  .header-actions .share-btn-label {
-    display: inline;
   }
 }
 
@@ -303,7 +305,7 @@ html[data-theme="dark"] .ambient-canvas {
   animation: none !important;
 }
 
-/* ==================== 5. EDITORIAL TYPOGRAPHY & HERO PARITY ==================== */
+/* ==================== 5. EDITORIAL TYPOGRAPHY & OPEN GALLERY HERO ==================== */
 .section-stack {
   gap: var(--ui-section-gap);
 }
@@ -344,23 +346,23 @@ html[data-theme="dark"] .ambient-canvas {
   letter-spacing: -0.016em;
 }
 
-/* Unified White Elevated Hero Card (1:1 with 数字园 #heroStage.glass-card) */
+/* Open Breathable Hero — directly on studio canvas, zero nested box clutter */
 #pane-overview .hero-card {
-  background: var(--surface);
-  border: 1px solid var(--hairline);
-  border-radius: var(--radius-card, 20px);
-  box-shadow: var(--k-card-shadow);
-  padding: clamp(20px, 2.4vw, 30px);
-  overflow: hidden;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0;
+  overflow: visible;
 }
 
 #pane-overview .hero-grid {
-  gap: clamp(22px, 3vw, 40px);
+  gap: clamp(24px, 3.6vw, 48px);
   align-items: center;
 }
 
 .hero-media {
-  border-radius: var(--ui-inner, 14px);
+  border-radius: var(--radius-card, 18px);
   border: 1px solid var(--hairline);
   box-shadow: none;
   background: var(--surface-muted);
@@ -450,7 +452,7 @@ html[data-theme="dark"] .ambient-canvas {
 .diagram-card,
 .node-card,
 .elevation-bar-list {
-  box-shadow: var(--k-card-shadow);
+  box-shadow: none;
 }
 
 /* Subtle cursor spotlight sheen (Linjianyi parity) */
@@ -1152,43 +1154,57 @@ html[data-theme="dark"] .strategy-card-media img {
   }
 }
 
-/* ==================== 11. RAISED MAP DOCK & COMPACT MOBILE ==================== */
+/* ==================== 11. OPEN MOBILE HERO & CLEAN 2-ICON HEADER ==================== */
 @media (max-width: 767px) {
   :root {
     --ui-section-gap: 28px;
   }
   .site-header-inner {
-    height: 56px;
-    padding-inline: 12px;
+    height: 54px;
+    padding-inline: 16px;
     gap: 8px;
   }
+  .app-logo-mark {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+  }
+  .brand-title {
+    font-size: 14px;
+  }
   .header-actions {
-    gap: 6px;
+    gap: 2px;
+  }
+  .header-actions #openSearchBtn {
+    display: none !important;
   }
   .header-actions .icon-btn,
   .header-actions .share-pill-btn {
-    width: 40px;
-    height: 40px;
-    min-width: 40px;
-    min-height: 40px;
-    background: var(--surface-subtle);
-    border: 1px solid var(--hairline);
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    min-height: 38px;
+    background: transparent;
+    border: 0;
   }
   .site-main {
-    padding: 14px 14px calc(100px + var(--k-safe-bottom, env(safe-area-inset-bottom, 0px)));
+    padding: 12px 16px calc(96px + var(--k-safe-bottom, env(safe-area-inset-bottom, 0px)));
   }
   #pane-overview .hero-card {
-    padding: 16px;
-    border-radius: 20px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    border-radius: 0;
+    box-shadow: none;
   }
   #pane-overview .hero-grid {
-    gap: 14px;
+    gap: 16px;
   }
   #pane-overview .hero-media {
-    border-radius: 14px;
+    border-radius: 16px;
   }
   #pane-overview .hero-copy {
-    padding: 2px 2px 0;
+    padding: 2px 0 0;
     gap: 10px;
   }
   .hero-title {
@@ -1214,10 +1230,10 @@ html[data-theme="dark"] .strategy-card-media img {
     white-space: nowrap;
   }
   .site-footer-inner {
-    padding-bottom: calc(108px + var(--k-safe-bottom, env(safe-area-inset-bottom, 0px)));
+    padding-bottom: calc(100px + var(--k-safe-bottom, env(safe-area-inset-bottom, 0px)));
   }
   .toast-pill {
-    bottom: calc(92px + var(--k-safe-bottom, env(safe-area-inset-bottom, 0px)));
+    bottom: calc(86px + var(--k-safe-bottom, env(safe-area-inset-bottom, 0px)));
   }
   .masterplan-stage,
   .anchor-card {
@@ -1258,24 +1274,27 @@ html[data-theme="dark"] .strategy-card-media img {
 
 @media (max-width: 375px) {
   .site-header-inner {
-    padding-inline: 10px;
+    padding-inline: 14px;
     gap: 6px;
   }
+  .brand-title {
+    font-size: 13.5px;
+  }
   .header-actions {
-    gap: 4px;
+    gap: 0;
   }
   .explore-controls .explore-actions {
     gap: 6px;
   }
 }
 
-/* ==================== 12. PIXEL-ALIGNED RAISED MAP DOCK (<=1080px, 1:1 WITH 林间驿) ==================== */
+/* ==================== 12. SLEEK PIXEL-ALIGNED RAISED MAP DOCK (<=1080px, 1:1 WITH 林间驿) ==================== */
 @media (max-width: 1080px) {
   #desktopSegWrap { display: none !important; }
   .glass-header { padding-top: env(safe-area-inset-top, 0px); }
   html {
-    scroll-padding-top: calc(64px + env(safe-area-inset-top, 0px));
-    scroll-padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px));
+    scroll-padding-top: calc(62px + env(safe-area-inset-top, 0px));
+    scroll-padding-bottom: calc(102px + env(safe-area-inset-bottom, 0px));
   }
   #mobileDock {
     display: block !important;
@@ -1285,14 +1304,14 @@ html[data-theme="dark"] .strategy-card-media img {
     width: 100%;
     max-width: none;
     margin: 0;
-    padding: 5px max(8px, env(safe-area-inset-right, 0px)) calc(7px + var(--k-safe-bottom, env(safe-area-inset-bottom, 0px))) max(8px, env(safe-area-inset-left, 0px));
+    padding: 4px max(8px, env(safe-area-inset-right, 0px)) calc(6px + var(--k-safe-bottom, env(safe-area-inset-bottom, 0px))) max(8px, env(safe-area-inset-left, 0px));
     border: 0;
     border-top: 1px solid var(--hairline);
     border-radius: 0;
     background: var(--dock-bg);
     backdrop-filter: saturate(150%) blur(20px);
     -webkit-backdrop-filter: saturate(150%) blur(20px);
-    box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.035);
     z-index: 45;
   }
   #mobileSegWrap {
@@ -1318,8 +1337,8 @@ html[data-theme="dark"] .strategy-card-media img {
     align-items: center;
     gap: 3px;
     min-width: 44px;
-    min-height: 58px;
-    padding: 4px 0 3px;
+    min-height: 54px;
+    padding: 4px 0 2px;
     border-radius: 12px;
     border: 0;
     background: none;
@@ -1338,53 +1357,53 @@ html[data-theme="dark"] .strategy-card-media img {
     font-weight: 650;
   }
   #mobileDock .seg-btn.active:not(.is-map) .dock-icon svg {
-    filter: drop-shadow(0 0 0.45px currentColor);
+    filter: drop-shadow(0 0 0.4px currentColor);
   }
   #mobileDock .seg-btn:focus-visible {
     outline: 2px solid var(--ink);
     outline-offset: -2px;
   }
   #mobileDock .dock-icon {
-    width: 22px;
-    height: 22px;
+    width: 20px;
+    height: 20px;
     display: grid;
     place-items: center;
     transition: transform 0.26s var(--ease-spring), color 0.2s ease, box-shadow 0.24s ease;
   }
   #mobileDock .dock-icon svg {
-    width: 22px;
-    height: 22px;
+    width: 20px;
+    height: 20px;
   }
   #mobileDock .dock-label {
     white-space: nowrap;
   }
   #mobileDock .seg-btn.is-map {
     position: relative;
-    min-height: 58px;
+    min-height: 54px;
     gap: 3px;
-    padding: 4px 0 3px;
+    padding: 4px 0 2px;
   }
   #mobileDock .seg-btn.is-map .dock-icon {
-    width: 54px;
-    height: 54px;
-    margin-top: -14px;
-    transform: translateY(-4px);
-    border: 4px solid var(--surface);
+    width: 48px;
+    height: 48px;
+    margin-top: -12px;
+    transform: translateY(-3px);
+    border: 3.5px solid var(--surface);
     border-radius: 50%;
     box-sizing: border-box;
     background: var(--accent-bg);
     color: var(--accent-fg);
-    box-shadow: 0 6px 18px -4px rgba(0, 0, 0, 0.24);
+    box-shadow: 0 5px 16px -4px rgba(0, 0, 0, 0.22);
   }
   #mobileDock .seg-btn.is-map .dock-icon svg {
-    width: 22px;
-    height: 22px;
+    width: 20px;
+    height: 20px;
   }
   #mobileDock .seg-btn.is-map.active .dock-icon {
-    box-shadow: 0 0 0 2px var(--ink), 0 8px 20px -4px rgba(0, 0, 0, 0.30);
+    box-shadow: 0 0 0 2px var(--ink), 0 6px 18px -4px rgba(0, 0, 0, 0.26);
   }
   #mobileDock .seg-btn.is-map .dock-label {
-    margin-top: -2px;
+    margin-top: -1px;
     font-size: 10.5px;
     line-height: 1.15;
   }
@@ -1396,7 +1415,7 @@ html[data-theme="dark"] .strategy-card-media img {
     transition-duration: var(--ui-press-time);
   }
   #mobileDock .seg-btn.is-map:is(:active, .is-pressed) .dock-icon {
-    transform: translateY(-2px) scale(0.94);
+    transform: translateY(-1px) scale(0.94);
     transition-duration: var(--ui-press-time);
   }
   #mobileDock .seg-btn:active .dock-label {
@@ -1416,13 +1435,13 @@ html[data-theme="dark"] .strategy-card-media img {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    height: 56px;
+    height: 54px;
   }
   .site-footer-inner {
-    padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px));
   }
   .toast-pill {
-    bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(86px + env(safe-area-inset-bottom, 0px));
   }
 }
 

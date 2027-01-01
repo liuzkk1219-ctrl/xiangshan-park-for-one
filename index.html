@@ -29,21 +29,18 @@
   <link rel="stylesheet" href="./styles/portfolio-language.css?v=r237reed">
   <link rel="stylesheet" href="./styles/image-queue.css?v=r208">
   <link rel="stylesheet" href="./styles/explore.css?v=r249ten">
-  <link rel="stylesheet" href="/styles/k-system.css?v=20270101-k4">
-  <link rel="stylesheet" href="./styles/k-site-ui.css?v=20270101-k7">
+  <link rel="stylesheet" href="/styles/k-system.css?v=20270101-k8">
+  <link rel="stylesheet" href="./styles/k-site-ui.css?v=20270101-k8">
   <script type="importmap">{"imports":{"three":"./explore/vendor/three/build/three.module.min.js","three/addons/":"./explore/vendor/three/examples/jsm/"}}</script>
 </head>
 <body class="k-site">
   <div id="scrollProgressBar" aria-hidden="true"></div>
   <div class="ambient-canvas" aria-hidden="true"></div>
 
-  <!-- Sticky Apple × ChatGPT Glass Header -->
+  <!-- Sticky Apple Translucent Header -->
   <header class="glass-header">
     <div class="site-header-inner">
       <div class="brand-cluster">
-        <button type="button" class="k-menu-btn" data-k-drawer-open aria-label="打开全站导航抽屉" title="导航菜单">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h16M4 15.5h10"/></svg>
-        </button>
         <a id="brandLink" class="brand-link pressable" href="https://liuzkk1219-ctrl.github.io/?project=xiangshan-park-for-one#gallery" data-nav-leave="1" title="返回 K · 作品集（02 一席之地）" aria-label="返回 K 作品集并选中 02 一席之地">
           <span class="app-logo-mark">
             <img src="./assets/logo-k.svg" alt="K Logo" width="36" height="36">
@@ -65,7 +62,7 @@
         <button type="button" class="seg-btn" data-view="boards">展板</button>
       </nav>
 
-      <!-- Header Utility Actions (Unified with K Portfolio & Linjianyi) -->
+      <!-- Header Utility Actions (Mobile: Theme + Share only; Desktop: Theme + Search + Share + Portfolio) -->
       <div class="header-actions">
         <button id="themeToggleBtn" type="button" data-magnet class="icon-btn pressable" aria-label="切换明暗展厅模式" title="切换明暗展厅模式">
           <svg class="theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true">
@@ -263,7 +260,7 @@
   <script src="./js/motion-bits.js?v=20270101-k3"></script>
   <script src="./data/masterplan-display.data.js?v=r193"></script>
   <script src="./js/image-queue.js?v=r236eco"></script>
-  <script src="/js/k-shell.js?v=20270101-k4"></script>
+  <script src="/js/k-shell.js?v=20270101-k8"></script>
   <script src="./js/app.js?v=20270101-k4"></script>
   <script src="./js/site-polish.js?v=20270101-k3"></script>
   <dialog id="exploreDialog" class="explore-dialog" aria-labelledby="exploreTitle">
